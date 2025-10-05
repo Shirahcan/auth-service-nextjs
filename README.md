@@ -134,6 +134,11 @@ interface AccountSwitcherConfig {
   minHeight?: number;                              // Default: 200
   maxHeight?: number | null;                       // Default: null (unlimited)
   onResize?: (height: number) => void;             // Optional: Resize callback
+
+  // Navigation handlers (optional - default: window.location.href)
+  onNavigateToAddAccount?: (url: string) => void;     // Handle add account navigation
+  onNavigateToManageAccount?: (url: string) => void;  // Handle account management navigation
+  onNavigateToAvatarUpdate?: (url: string) => void;   // Handle avatar update navigation
 }
 ```
 
@@ -185,6 +190,8 @@ Returns account switcher methods.
 const {
   switchAccount,
   addAccount,
+  manageAccount,
+  updateAvatar,
   logoutAccount,
   logoutAll,
   refresh
@@ -195,6 +202,12 @@ await switchAccount('user-uuid-here');
 
 // Add new account
 await addAccount();
+
+// Navigate to account management page
+await manageAccount();
+
+// Navigate to avatar update page
+await updateAvatar();
 
 // Logout specific account
 await logoutAccount('user-uuid');
@@ -247,6 +260,30 @@ Use your own UI library (e.g., SweetAlert2, Radix UI):
   }}
   onError={(error) => {
     toast.error(error.message);
+  }}
+>
+  {children}
+</AccountSwitcherProvider>
+```
+
+### Custom Navigation Handlers
+
+Override default navigation behavior for account flows:
+
+```typescript
+<AccountSwitcherProvider
+  backendUrl={process.env.NEXT_PUBLIC_API_URL!}
+  onNavigateToAddAccount={(url) => {
+    // Use Next.js router instead of window.location
+    router.push(url);
+  }}
+  onNavigateToManageAccount={(url) => {
+    // Open in new tab
+    window.open(url, '_blank');
+  }}
+  onNavigateToAvatarUpdate={(url) => {
+    // Custom modal implementation
+    openAvatarModal(url);
   }}
 >
   {children}

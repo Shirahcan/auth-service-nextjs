@@ -38,6 +38,9 @@ export function AccountSwitcherProvider({
   minHeight = 200,
   maxHeight = null,
   onResize,
+  onNavigateToAddAccount,
+  onNavigateToManageAccount,
+  onNavigateToAvatarUpdate,
 }: AccountSwitcherProviderProps) {
   const [session, setSession] = useState<Session>({
     isAuthenticated: false,
@@ -106,6 +109,37 @@ export function AccountSwitcherProvider({
         onResize?.(finalHeight);
       });
     }
+
+    // Set up navigation handlers
+    client.on(MESSAGE_TYPES.ADD_ACCOUNT, (payload: any) => {
+      if (payload.landing_url) {
+        if (onNavigateToAddAccount) {
+          onNavigateToAddAccount(payload.landing_url);
+        } else {
+          window.location.href = payload.landing_url;
+        }
+      }
+    });
+
+    client.on(MESSAGE_TYPES.MANAGE_ACCOUNT, (payload: any) => {
+      if (payload.management_url) {
+        if (onNavigateToManageAccount) {
+          onNavigateToManageAccount(payload.management_url);
+        } else {
+          window.location.href = payload.management_url;
+        }
+      }
+    });
+
+    client.on(MESSAGE_TYPES.UPDATE_AVATAR, (payload: any) => {
+      if (payload.avatar_url) {
+        if (onNavigateToAvatarUpdate) {
+          onNavigateToAvatarUpdate(payload.avatar_url);
+        } else {
+          window.location.href = payload.avatar_url;
+        }
+      }
+    });
 
     // Set up dialog handlers
     if (dialogs?.enabled !== false) {
@@ -211,6 +245,30 @@ export function AccountSwitcherProvider({
     }
   }, []);
 
+  const manageAccount = useCallback(async () => {
+    if (!clientRef.current) throw new Error('Client not initialized');
+
+    try {
+      await clientRef.current.manageAccount();
+    } catch (err) {
+      const error = err as Error;
+      setError(error);
+      throw error;
+    }
+  }, []);
+
+  const updateAvatar = useCallback(async () => {
+    if (!clientRef.current) throw new Error('Client not initialized');
+
+    try {
+      await clientRef.current.updateAvatar();
+    } catch (err) {
+      const error = err as Error;
+      setError(error);
+      throw error;
+    }
+  }, []);
+
   const logoutAccount = useCallback(async (userUuid: string) => {
     if (!clientRef.current) throw new Error('Client not initialized');
 
@@ -269,6 +327,8 @@ export function AccountSwitcherProvider({
     error,
     switchAccount,
     addAccount,
+    manageAccount,
+    updateAvatar,
     logoutAccount,
     logoutAll,
     refresh,

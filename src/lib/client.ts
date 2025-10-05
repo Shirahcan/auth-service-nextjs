@@ -205,6 +205,20 @@ export class PostMessageClient {
   }
 
   /**
+   * Manage account (navigate to account management page)
+   */
+  async manageAccount(): Promise<void> {
+    await this.request(MESSAGE_TYPES.MANAGE_ACCOUNT);
+  }
+
+  /**
+   * Update avatar (navigate to avatar update page)
+   */
+  async updateAvatar(): Promise<void> {
+    await this.request(MESSAGE_TYPES.UPDATE_AVATAR);
+  }
+
+  /**
    * Logout a specific account
    */
   async logoutAccount(userUuid: string): Promise<void> {

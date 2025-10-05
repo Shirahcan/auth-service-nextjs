@@ -72,6 +72,15 @@ export interface AccountSwitcherConfig {
 
   /** Callback when iframe is resized */
   onResize?: (height: number) => void;
+
+  /** Custom handler for add account navigation */
+  onNavigateToAddAccount?: (url: string) => void;
+
+  /** Custom handler for account management navigation */
+  onNavigateToManageAccount?: (url: string) => void;
+
+  /** Custom handler for avatar update navigation */
+  onNavigateToAvatarUpdate?: (url: string) => void;
 }
 
 /**
@@ -83,6 +92,8 @@ export interface AccountSwitcherContextValue {
   error: Error | null;
   switchAccount: (userUuid: string) => Promise<void>;
   addAccount: () => Promise<void>;
+  manageAccount: () => Promise<void>;
+  updateAvatar: () => Promise<void>;
   logoutAccount: (userUuid: string) => Promise<void>;
   logoutAll: () => Promise<void>;
   refresh: () => Promise<void>;
