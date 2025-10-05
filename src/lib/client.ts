@@ -17,15 +17,17 @@ export class PostMessageClient {
   private eventHandlers = new Map<string, Set<Function>>();
   private pendingRequests = new Map<string, PendingRequest>();
   private debug: boolean;
+  private serviceApiKey: string | undefined;
 
   constructor(config: AccountSwitcherConfig) {
     // Use config for potential future enhancements
-    const { authServiceUrl, debug: debugMode } = config;
+    const { authServiceUrl, debug: debugMode, serviceApiKey } = config;
 
     this.iframeOrigin = authServiceUrl
       ? new URL(authServiceUrl).origin
       : '';
     this.debug = debugMode || false;
+    this.serviceApiKey = serviceApiKey;
     this.handleMessage = this.handleMessage.bind(this);
 
     if (typeof window !== 'undefined') {
@@ -103,8 +105,13 @@ export class PostMessageClient {
       console.log('[AccountSwitcher] Iframe ready, sending handshake');
     }
 
-    // Send handshake
-    this.sendMessage(MESSAGE_TYPES.HANDSHAKE, {});
+    // Send handshake with service API key and requestId for proper protocol format
+    const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const payload = {
+      apiKey: this.serviceApiKey,
+    };
+
+    this.sendMessage(MESSAGE_TYPES.HANDSHAKE, payload, requestId);
   }
 
   /**

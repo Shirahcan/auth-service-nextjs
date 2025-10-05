@@ -37,6 +37,9 @@ export interface AccountSwitcherConfig {
   /** Auth service URL (optional, for iframe origin) */
   authServiceUrl?: string;
 
+  /** Service API key for handshake authentication */
+  serviceApiKey?: string;
+
   /** Callback when session changes */
   onSessionChange?: (session: Session) => void;
 
@@ -97,6 +100,7 @@ export interface AccountSwitcherContextValue {
   logoutAccount: (userUuid: string) => Promise<void>;
   logoutAll: () => Promise<void>;
   refresh: () => Promise<void>;
+  registerIframe: (iframe: HTMLIFrameElement, origin: string) => void;
 }
 
 /**

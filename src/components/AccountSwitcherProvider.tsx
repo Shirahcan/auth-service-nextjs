@@ -26,6 +26,7 @@ export function AccountSwitcherProvider({
   children,
   backendUrl,
   authServiceUrl,
+  serviceApiKey,
   onSessionChange,
   onAccountChange,
   onError,
@@ -58,6 +59,7 @@ export function AccountSwitcherProvider({
     const config: AccountSwitcherConfig = {
       backendUrl,
       authServiceUrl,
+      serviceApiKey,
       onSessionChange,
       onAccountChange,
       onError,
@@ -321,6 +323,15 @@ export function AccountSwitcherProvider({
     }
   }, []);
 
+  const registerIframe = useCallback((iframe: HTMLIFrameElement, origin: string) => {
+    if (!clientRef.current) {
+      console.warn('[AccountSwitcherProvider] Client not initialized, cannot register iframe');
+      return;
+    }
+
+    clientRef.current.setIframe(iframe, origin);
+  }, []);
+
   const value: AccountSwitcherContextValue = {
     session,
     isLoading,
@@ -332,6 +343,7 @@ export function AccountSwitcherProvider({
     logoutAccount,
     logoutAll,
     refresh,
+    registerIframe,
   };
 
   return (

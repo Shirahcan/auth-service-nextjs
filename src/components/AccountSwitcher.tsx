@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useAccountSwitcherContext } from './AccountSwitcherProvider';
 
 export interface AccountSwitcherProps {
   className?: string;
@@ -23,6 +24,7 @@ export function AccountSwitcher({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [embedUrl, setEmbedUrl] = useState<string | null>(null);
+  const { registerIframe } = useAccountSwitcherContext();
 
   // Fetch widget token from backend (backend should implement this endpoint)
   useEffect(() => {
@@ -54,6 +56,28 @@ export function AccountSwitcher({
 
     fetchToken();
   }, []);
+
+  // Register iframe with PostMessageClient when it loads
+  useEffect(() => {
+    if (!iframeRef.current || !embedUrl) return;
+
+    const iframe = iframeRef.current;
+
+    // Extract origin from embed URL
+    const url = new URL(embedUrl);
+    const origin = url.origin;
+
+    // Register iframe after it loads
+    const handleLoad = () => {
+      registerIframe(iframe, origin);
+    };
+
+    iframe.addEventListener('load', handleLoad);
+
+    return () => {
+      iframe.removeEventListener('load', handleLoad);
+    };
+  }, [embedUrl, registerIframe]);
 
   if (isLoading) {
     return (
