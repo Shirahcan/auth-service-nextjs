@@ -142,6 +142,71 @@ interface AccountSwitcherConfig {
 }
 ```
 
+### `AccountAvatar`
+
+Compact, clickable avatar component for NAV bars that displays the current user's avatar and toggles the account switcher visibility.
+
+**Props:**
+
+```typescript
+interface AccountAvatarProps {
+  size?: number;                                  // Avatar diameter in pixels (default: 40)
+  className?: string;                             // Additional CSS classes
+  style?: React.CSSProperties;                    // Custom inline styles
+  targetId?: string;                              // ID of element to toggle (IFRAME container)
+  onClick?: () => void;                           // Custom click handler
+  onAvatarClick?: (user: User | null) => void;   // Callback with user data on click
+}
+```
+
+**Features:**
+- Displays user avatar (image or initials) when logged in
+- Shows generic profile icon when logged out
+- Automatically syncs with session changes
+- Toggles target element visibility (typically IFRAME container)
+- Outside click and ESC key support for closing popup
+- Smooth hover and active animations
+
+**Example:**
+
+```typescript
+// In your NAV component
+'use client';
+
+import { AccountAvatar } from '@benbraide/auth-service-nextjs';
+
+export function Navbar() {
+  return (
+    <nav className="navbar">
+      <div className="logo">My App</div>
+
+      <div className="nav-items">
+        {/* Avatar that toggles the dropdown */}
+        <AccountAvatar
+          size={40}
+          targetId="account-switcher-dropdown"
+          onAvatarClick={(user) => console.log('Clicked:', user?.name)}
+        />
+      </div>
+    </nav>
+
+    {/* Hidden dropdown with AccountSwitcher */}
+    <div
+      id="account-switcher-dropdown"
+      style={{
+        display: 'none',
+        position: 'absolute',
+        top: '60px',
+        right: '20px',
+        zIndex: 1000,
+      }}
+    >
+      <AccountSwitcher width={320} height={400} />
+    </div>
+  );
+}
+```
+
 ### `AccountSwitcher`
 
 Iframe component that displays the account switcher widget.

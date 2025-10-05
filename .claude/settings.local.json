@@ -27,7 +27,9 @@
       "Read(//c/Users/benpl/Documents/GitHub/auth-service/project/public/js/**)",
       "Read(//c/Users/benpl/Documents/GitHub/auth-service/project/resources/js/widgets/**)",
       "Bash(npm run type-check:*)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "Read(//c/Users/benpl/Documents/GitHub/auth-service-helper/resources/views/components/**)",
+      "Read(//c/Users/benpl/Documents/GitHub/auth-service-helper/**)"
     ],
     "deny": [],
     "ask": []
