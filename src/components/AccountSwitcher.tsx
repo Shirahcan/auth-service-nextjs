@@ -1,0 +1,92 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+export interface AccountSwitcherProps {
+  className?: string;
+  position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  width?: number;
+  height?: number;
+}
+
+/**
+ * AccountSwitcher iframe component
+ * Displays the account switcher widget in an iframe
+ */
+export function AccountSwitcher({
+  className = '',
+  width = 320,
+  height = 400,
+}: AccountSwitcherProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const [embedUrl, setEmbedUrl] = useState<string | null>(null);
+
+  // Fetch widget token from backend (backend should implement this endpoint)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const fetchToken = async () => {
+      try {
+        // This endpoint should be implemented in the Next.js app
+        // It calls the backend API to get the widget token
+        const response = await fetch('/api/account-switcher/token');
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!data.embed_url) {
+          throw new Error('No embed_url in response');
+        }
+
+        setEmbedUrl(data.embed_url);
+        setIsLoading(false);
+      } catch (err) {
+        setError(err as Error);
+        setIsLoading(false);
+      }
+    };
+
+    fetchToken();
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div
+        className={`${className} flex items-center justify-center`}
+        style={{ width, height }}
+      >
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div
+        className={`${className} flex items-center justify-center text-red-500`}
+        style={{ width, height }}
+      >
+        <p>Failed to load account switcher</p>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={containerRef} className={`${className} relative`}>
+      <iframe
+        ref={iframeRef}
+        src={embedUrl || ''}
+        style={{ width, height }}
+        className="border-0 rounded-lg shadow-lg"
+        title="Account Switcher"
+        sandbox="allow-same-origin allow-scripts allow-forms"
+      />
+    </div>
+  );
+}

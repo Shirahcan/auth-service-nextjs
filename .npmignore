@@ -1,0 +1,17 @@
+# Source files
+src/
+
+# Configuration
+tsconfig.json
+tsup.config.ts
+
+# Development files
+.vscode/
+.idea/
+*.test.ts
+*.test.tsx
+
+# Misc
+.git/
+.gitignore
+node_modules/
