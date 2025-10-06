@@ -73,20 +73,20 @@ export function SessionDisplay() {
           {currentUser ? (
             <div className="bg-gray-50 rounded-lg p-3 space-y-2">
               <div className="flex items-center gap-3">
-                {currentUser.avatar_url ? (
+                {currentUser.avatar ? (
                   <img
-                    src={currentUser.avatar_url}
+                    src={currentUser.avatar.startsWith('http') ? currentUser.avatar : `/storage/${currentUser.avatar}`}
                     alt={currentUser.name}
                     className="w-12 h-12 rounded-full border-2 border-primary-500"
                   />
                 ) : (
                   <div className="w-12 h-12 rounded-full bg-primary-500 text-white flex items-center justify-center font-semibold">
-                    {currentUser.name.charAt(0).toUpperCase()}
+                    {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : '?'}
                   </div>
                 )}
                 <div>
-                  <div className="font-medium">{currentUser.name}</div>
-                  <div className="text-sm text-gray-600">{currentUser.email}</div>
+                  <div className="font-medium">{currentUser.name || 'Unknown'}</div>
+                  <div className="text-sm text-gray-600">{currentUser.email || 'No email'}</div>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -138,20 +138,20 @@ export function SessionDisplay() {
                       : 'bg-gray-50 border-gray-200'
                   }`}
                 >
-                  {account.avatar_url ? (
+                  {account.avatar ? (
                     <img
-                      src={account.avatar_url}
+                      src={account.avatar.startsWith('http') ? account.avatar : `/storage/${account.avatar}`}
                       alt={account.name}
                       className="w-8 h-8 rounded-full"
                     />
                   ) : (
                     <div className="w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center text-sm font-semibold">
-                      {account.name.charAt(0).toUpperCase()}
+                      {account.name ? account.name.charAt(0).toUpperCase() : '?'}
                     </div>
                   )}
                   <div className="flex-1">
-                    <div className="text-sm font-medium">{account.name}</div>
-                    <div className="text-xs text-gray-600">{account.email}</div>
+                    <div className="text-sm font-medium">{account.name || 'Unknown'}</div>
+                    <div className="text-xs text-gray-600">{account.email || 'No email'}</div>
                   </div>
                   {account.uuid === currentUser?.uuid && (
                     <span className="badge-info text-xs">Current</span>

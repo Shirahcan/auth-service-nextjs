@@ -1,6 +1,6 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
   "/page": "app/page.js",
-  "/api/account-switcher/config/route": "app/api/account-switcher/config/route.js",
-  "/api/account-switcher/token/route": "app/api/account-switcher/token/route.js"
+  "/api/account-switcher/token/route": "app/api/account-switcher/token/route.js",
+  "/api/account-switcher/config/route": "app/api/account-switcher/config/route.js"
 }

@@ -7,7 +7,7 @@ export interface User {
   uuid: string;
   name: string;
   email: string;
-  avatar_url?: string;
+  avatar?: string;
   created_at?: string;
 }
 

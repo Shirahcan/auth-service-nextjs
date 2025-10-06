@@ -103,8 +103,34 @@ export function AccountSwitcherProvider({
 
     // Set up account change listener
     client.on(MESSAGE_TYPES.ACCOUNT_SWITCHED, (data: any) => {
-      const user = data.payload || data;
-      onAccountChange?.(user);
+      const payload = data.payload || data;
+
+      // ACCOUNT_SWITCHED only sends { user_uuid }, not the full user object
+      // Find the full user object from the accounts array
+      setSession((prevSession) => {
+        const switchedUser = prevSession.accounts.find(
+          (account) => account.uuid === payload.user_uuid
+        );
+
+        if (switchedUser) {
+          // Update current user with the full user object from accounts
+          const newSession = {
+            ...prevSession,
+            currentUser: switchedUser,
+          };
+
+          // Call the callback with the full user object
+          onAccountChange?.(switchedUser);
+
+          return newSession;
+        }
+
+        // If user not found in accounts, keep previous session
+        if (debug) {
+          console.warn('[AccountSwitcher] Switched user not found in accounts:', payload.user_uuid);
+        }
+        return prevSession;
+      });
     });
 
     // Set up error listener
@@ -410,7 +436,23 @@ export function AccountSwitcherProvider({
     }
 
     clientRef.current.setIframe(iframe, origin);
-  }, []);
+
+    // Fetch initial session after iframe is registered
+    // Wait a bit for the iframe to be ready and handshake to complete
+    setTimeout(async () => {
+      try {
+        setIsLoading(true);
+        const sessionData = await clientRef.current!.getSession();
+        setSession(sessionData);
+      } catch (err) {
+        if (debug) {
+          console.error('[AccountSwitcherProvider] Failed to fetch initial session:', err);
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    }, 1000); // Give the iframe time to complete handshake
+  }, [debug]);
 
   const value: AccountSwitcherContextValue = {
     session,

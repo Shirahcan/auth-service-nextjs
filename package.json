@@ -31,7 +31,8 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "type-check": "tsc --noEmit",
-    "prepublishOnly": "npm run type-check && npm run build"
+    "prepublishOnly": "npm run type-check && npm run build",
+    "upload": "npm publish --access public"
   },
   "keywords": [
     "nextjs",

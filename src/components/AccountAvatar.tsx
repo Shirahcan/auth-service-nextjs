@@ -101,10 +101,10 @@ export function AccountAvatar({
     }
 
     // If avatar exists and hasn't errored, show image
-    if (currentUser.avatar_url && !imageError) {
-      const src = currentUser.avatar_url.startsWith('http')
-        ? currentUser.avatar_url
-        : `/storage/${currentUser.avatar_url}`;
+    if (currentUser.avatar && !imageError) {
+      const src = currentUser.avatar.startsWith('http')
+        ? currentUser.avatar
+        : `/storage/${currentUser.avatar}`;
 
       return (
         <img
@@ -256,7 +256,7 @@ export function AccountAvatar({
     alignItems: 'center',
     justifyContent: 'center',
     background:
-      currentUser?.avatar_url && !imageError
+      currentUser?.avatar && !imageError
         ? 'transparent'
         : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
     color: 'white',
