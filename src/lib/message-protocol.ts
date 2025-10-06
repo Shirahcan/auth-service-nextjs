@@ -7,11 +7,15 @@ export const MESSAGE_TYPES = {
   HANDSHAKE: 'HANDSHAKE',                  // host → iframe: Host origin identification
   HANDSHAKE_ACK: 'HANDSHAKE_ACK',          // iframe → host: Origin validated, connection established
 
-  // Account query messages
+  // Unified Action Protocol (new)
+  ACTION_REQUEST: 'ACTION_REQUEST',        // host → iframe: Unified action request
+  URL_REDIRECT: 'URL_REDIRECT',            // iframe → host: Unified navigation request
+
+  // Account query messages (legacy - kept for backward compatibility)
   GET_ACCOUNTS: 'GET_ACCOUNTS',            // host → iframe: Request account list
   ACCOUNTS_DATA: 'ACCOUNTS_DATA',          // iframe → host: Send account data
 
-  // Account action messages
+  // Account action messages (legacy - kept for backward compatibility)
   SWITCH_ACCOUNT: 'SWITCH_ACCOUNT',        // host → iframe: Request account switch
   ACCOUNT_SWITCHED: 'ACCOUNT_SWITCHED',    // iframe → host: Account switch completed
   ADD_ACCOUNT: 'ADD_ACCOUNT',              // host → iframe: Request add account flow
@@ -50,6 +54,7 @@ export interface PostMessageData {
   payload?: any;
   requestId?: string;
   timestamp?: number;
+  version?: string;
 }
 
 /**
@@ -85,4 +90,21 @@ export interface ErrorPayload {
  */
 export interface ResizePayload {
   height: number;
+}
+
+/**
+ * Action request payload (Unified Action Protocol)
+ */
+export interface ActionRequestPayload {
+  action: string;
+  params: Record<string, any>;
+}
+
+/**
+ * URL redirect payload (Unified Action Protocol)
+ */
+export interface UrlRedirectPayload {
+  url: string;
+  reason?: string;
+  openInNewTab?: boolean;
 }

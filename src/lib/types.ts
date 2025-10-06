@@ -1,3 +1,5 @@
+import type { UrlRedirectPayload as UrlRedirectPayloadType } from './message-protocol';
+
 /**
  * User data structure from auth service
  */
@@ -76,13 +78,28 @@ export interface AccountSwitcherConfig {
   /** Callback when iframe is resized */
   onResize?: (height: number) => void;
 
-  /** Custom handler for add account navigation */
+  /**
+   * Unified navigation handler (Unified Action Protocol)
+   * Handles all URL redirects with reason and tab preference
+   */
+  onNavigate?: (payload: UrlRedirectPayloadType) => void;
+
+  /**
+   * Custom handler for add account navigation
+   * @deprecated Use onNavigate instead for better extensibility
+   */
   onNavigateToAddAccount?: (url: string) => void;
 
-  /** Custom handler for account management navigation */
+  /**
+   * Custom handler for account management navigation
+   * @deprecated Use onNavigate instead for better extensibility
+   */
   onNavigateToManageAccount?: (url: string) => void;
 
-  /** Custom handler for avatar update navigation */
+  /**
+   * Custom handler for avatar update navigation
+   * @deprecated Use onNavigate instead for better extensibility
+   */
   onNavigateToAvatarUpdate?: (url: string) => void;
 }
 
@@ -149,3 +166,8 @@ export type PostMessageEventType =
  * PostMessage event handler
  */
 export type PostMessageEventHandler<T = any> = (payload: T) => void;
+
+/**
+ * URL redirect payload (re-exported from message-protocol for convenience)
+ */
+export type { UrlRedirectPayload } from './message-protocol';

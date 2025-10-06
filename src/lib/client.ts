@@ -1,5 +1,7 @@
 import type { Session, AccountSwitcherConfig } from './types';
 import { MESSAGE_TYPES, type PostMessageData } from './message-protocol';
+import { ACTIONS } from './actions';
+import { PROTOCOL_VERSION } from './message-utils';
 
 interface PendingRequest {
   resolve: (value: any) => void;
@@ -94,7 +96,8 @@ export class PostMessageClient {
     }
 
     // Emit events to registered handlers
-    this.emit(message.type, message.payload);
+    // Pass the full message data including requestId for dialog handlers
+    this.emit(message.type, { requestId: message.requestId, payload: message.payload });
   }
 
   /**
@@ -166,6 +169,7 @@ export class PostMessageClient {
       payload,
       requestId,
       timestamp: Date.now(),
+      version: PROTOCOL_VERSION,
     };
 
     if (this.debug) {
@@ -201,49 +205,70 @@ export class PostMessageClient {
    * Switch to a different account
    */
   async switchAccount(userUuid: string): Promise<void> {
-    await this.request(MESSAGE_TYPES.SWITCH_ACCOUNT, { user_uuid: userUuid });
+    await this.request(MESSAGE_TYPES.ACTION_REQUEST, {
+      action: ACTIONS.SWITCH_ACCOUNT,
+      params: { user_uuid: userUuid },
+    });
   }
 
   /**
    * Add a new account
    */
   async addAccount(): Promise<void> {
-    await this.request(MESSAGE_TYPES.ADD_ACCOUNT);
+    await this.request(MESSAGE_TYPES.ACTION_REQUEST, {
+      action: ACTIONS.ADD_ACCOUNT,
+      params: {},
+    });
   }
 
   /**
    * Manage account (navigate to account management page)
    */
   async manageAccount(): Promise<void> {
-    await this.request(MESSAGE_TYPES.MANAGE_ACCOUNT);
+    await this.request(MESSAGE_TYPES.ACTION_REQUEST, {
+      action: ACTIONS.MANAGE_ACCOUNT,
+      params: {},
+    });
   }
 
   /**
    * Update avatar (navigate to avatar update page)
    */
   async updateAvatar(): Promise<void> {
-    await this.request(MESSAGE_TYPES.UPDATE_AVATAR);
+    await this.request(MESSAGE_TYPES.ACTION_REQUEST, {
+      action: ACTIONS.UPDATE_AVATAR,
+      params: {},
+    });
   }
 
   /**
    * Logout a specific account
    */
   async logoutAccount(userUuid: string): Promise<void> {
-    await this.request(MESSAGE_TYPES.LOGOUT_ACCOUNT, { user_uuid: userUuid });
+    await this.request(MESSAGE_TYPES.ACTION_REQUEST, {
+      action: ACTIONS.LOGOUT_ACCOUNT,
+      params: { user_uuid: userUuid },
+    });
   }
 
   /**
    * Logout all accounts
    */
   async logoutAll(): Promise<void> {
-    await this.request(MESSAGE_TYPES.LOGOUT_ALL);
+    await this.request(MESSAGE_TYPES.ACTION_REQUEST, {
+      action: ACTIONS.LOGOUT_ALL,
+      params: {},
+    });
   }
 
   /**
    * Get current session state
    */
   async getSession(): Promise<Session> {
-    return await this.request(MESSAGE_TYPES.GET_ACCOUNTS);
+    return await this.request(MESSAGE_TYPES.ACTION_REQUEST, {
+      action: ACTIONS.GET_ACCOUNTS,
+      params: {},
+    });
   }
 
   /**

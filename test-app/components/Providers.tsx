@@ -64,53 +64,54 @@ export function Providers({ children }: { children: React.ReactNode }) {
         // In a real app, you might want to show a toast notification
         // toast.error(error.message);
       }}
-      // Auto-resize configuration
-      autoResize={true}
+      // Auto-resize configuration (autoResize is enabled by default)
       minHeight={200}
       maxHeight={null} // Unlimited
       onResize={(height) => {
         console.log('[Test App] Iframe resized to:', height, 'px');
       }}
-      // Dialog handlers (using default browser dialogs)
-      // You can replace these with custom UI library dialogs (e.g., SweetAlert2)
-      onConfirmRequest={async (payload) => {
-        console.log('[Test App] Confirm requested:', payload);
-        const result = window.confirm(
-          `${payload.title ? payload.title + '\n\n' : ''}${payload.message}`
-        );
-        console.log('[Test App] Confirm result:', result);
-        return result;
+      // Dialog handlers - using custom styled dialogs from DialogManager
+      // Custom handlers are NOT provided, so the default DialogManager will be used
+      // This enables the beautiful styled dialogs instead of browser defaults
+
+      // Unified navigation handler (Unified Action Protocol - RECOMMENDED)
+      onNavigate={(payload) => {
+        console.log('[Test App] Navigate:', payload);
+        const { url, reason, openInNewTab } = payload;
+
+        // You can customize navigation based on reason
+        if (reason === 'add-account') {
+          console.log('[Test App] Navigating to add account page');
+        } else if (reason === 'manage-account') {
+          console.log('[Test App] Navigating to manage account page');
+        } else if (reason === 'update-avatar') {
+          console.log('[Test App] Navigating to avatar update page');
+        }
+
+        // Navigate based on openInNewTab preference
+        if (openInNewTab) {
+          window.open(url, '_blank');
+        } else {
+          window.location.href = url;
+          // Or use Next.js router for client-side navigation:
+          // router.push(url);
+        }
       }}
-      onPromptRequest={async (payload) => {
-        console.log('[Test App] Prompt requested:', payload);
-        const result = window.prompt(
-          `${payload.title ? payload.title + '\n\n' : ''}${payload.message}`,
-          payload.defaultValue || ''
-        );
-        console.log('[Test App] Prompt result:', result);
-        return result;
-      }}
-      onAlertRequest={async (payload) => {
-        console.log('[Test App] Alert requested:', payload);
-        window.alert(`${payload.title ? payload.title + '\n\n' : ''}${payload.message}`);
-      }}
-      // Navigation handlers
-      onNavigateToAddAccount={(url) => {
-        console.log('[Test App] Navigate to add account:', url);
-        // Default behavior: window.location.href = url
-        // You can override with Next.js router: router.push(url)
-        window.location.href = url;
-      }}
-      onNavigateToManageAccount={(url) => {
-        console.log('[Test App] Navigate to manage account:', url);
-        // Default behavior: window.location.href = url
-        window.location.href = url;
-      }}
-      onNavigateToAvatarUpdate={(url) => {
-        console.log('[Test App] Navigate to avatar update:', url);
-        // Default behavior: window.location.href = url
-        window.location.href = url;
-      }}
+
+      // Legacy navigation handlers (DEPRECATED - use onNavigate instead)
+      // These are kept for backward compatibility demonstration
+      // onNavigateToAddAccount={(url) => {
+      //   console.log('[Test App] Navigate to add account:', url);
+      //   window.location.href = url;
+      // }}
+      // onNavigateToManageAccount={(url) => {
+      //   console.log('[Test App] Navigate to manage account:', url);
+      //   window.location.href = url;
+      // }}
+      // onNavigateToAvatarUpdate={(url) => {
+      //   console.log('[Test App] Navigate to avatar update:', url);
+      //   window.location.href = url;
+      // }}
       // Dialog configuration
       dialogs={{
         enabled: true,

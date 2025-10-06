@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 /**
  * Test interface for dialog handlers
- * Note: Actual dialog triggering happens from the iframe
- * This component simulates what dialogs would look like
+ * Simulates PostMessage events from iframe to trigger custom dialogs
  */
 export function DialogTests() {
   const [lastDialog, setLastDialog] = useState<{
@@ -15,31 +14,84 @@ export function DialogTests() {
     response?: any;
   } | null>(null);
 
+  // Listen for dialog responses from the provider
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'REQUEST_RESPONSE') {
+        console.log('[DialogTests] Received response:', event.data);
+
+        if (event.data.payload?.confirmed !== undefined) {
+          setLastDialog({
+            type: 'Confirm',
+            message: 'Custom confirm dialog',
+            response: event.data.payload.confirmed ? 'Confirmed' : 'Cancelled',
+          });
+        } else if (event.data.payload?.value !== undefined) {
+          setLastDialog({
+            type: 'Prompt',
+            message: 'Custom prompt dialog',
+            response: event.data.payload.cancelled ? 'Cancelled' : event.data.payload.value,
+          });
+        } else if (event.data.payload?.acknowledged !== undefined) {
+          setLastDialog({
+            type: 'Alert',
+            message: 'Custom alert dialog',
+            response: 'Acknowledged',
+          });
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
   const testConfirmDialog = () => {
-    const result = window.confirm('This is a test confirm dialog.\n\nDo you want to proceed?');
-    setLastDialog({
-      type: 'Confirm',
-      message: 'Test confirm dialog',
-      response: result ? 'Confirmed' : 'Cancelled',
-    });
+    // Simulate PostMessage event from iframe
+    const requestId = `test-${Date.now()}`;
+    window.postMessage({
+      type: 'CONFIRM_REQUEST',
+      payload: {
+        title: 'Confirm Action',
+        message: 'Are you sure you want to proceed with this action?',
+        confirmText: 'Yes, Continue',
+        cancelText: 'No, Cancel',
+        variant: 'warning',
+      },
+      requestId,
+      timestamp: Date.now(),
+    }, window.location.origin);
   };
 
   const testPromptDialog = () => {
-    const result = window.prompt('Enter your name:', 'John Doe');
-    setLastDialog({
-      type: 'Prompt',
-      message: 'Test prompt dialog',
-      response: result !== null ? result : 'Cancelled',
-    });
+    // Simulate PostMessage event from iframe
+    const requestId = `test-${Date.now()}`;
+    window.postMessage({
+      type: 'PROMPT_REQUEST',
+      payload: {
+        title: 'Enter Your Name',
+        message: 'Please enter your full name:',
+        defaultValue: 'John Doe',
+        placeholder: 'Full name',
+      },
+      requestId,
+      timestamp: Date.now(),
+    }, window.location.origin);
   };
 
   const testAlertDialog = () => {
-    window.alert('This is a test alert dialog.');
-    setLastDialog({
-      type: 'Alert',
-      message: 'Test alert dialog',
-      response: 'Acknowledged',
-    });
+    // Simulate PostMessage event from iframe
+    const requestId = `test-${Date.now()}`;
+    window.postMessage({
+      type: 'ALERT_REQUEST',
+      payload: {
+        title: 'Success!',
+        message: 'Your operation completed successfully.',
+        variant: 'success',
+      },
+      requestId,
+      timestamp: Date.now(),
+    }, window.location.origin);
   };
 
   return (

@@ -53,7 +53,7 @@ export function TestDashboard() {
             overflow: 'hidden',
           }}
         >
-          <AccountSwitcher width={360} height={500} />
+          <AccountSwitcher width={360} />
         </div>
       </header>
 

@@ -8,9 +8,11 @@ import type {
   ConfirmPayload,
   PromptPayload,
   AlertPayload,
+  UrlRedirectPayload,
 } from '../lib/types';
 import { PostMessageClient } from '../lib/client';
 import { MESSAGE_TYPES } from '../lib/message-protocol';
+import { DialogManager } from '../lib/dialogs';
 
 const AccountSwitcherContext = createContext<AccountSwitcherContextValue | null>(null);
 
@@ -39,6 +41,7 @@ export function AccountSwitcherProvider({
   minHeight = 200,
   maxHeight = null,
   onResize,
+  onNavigate,
   onNavigateToAddAccount,
   onNavigateToManageAccount,
   onNavigateToAvatarUpdate,
@@ -51,10 +54,18 @@ export function AccountSwitcherProvider({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const clientRef = useRef<PostMessageClient | null>(null);
+  const dialogManagerRef = useRef<DialogManager | null>(null);
 
   // Initialize PostMessage client
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    // Initialize dialog manager if dialogs are enabled
+    if (dialogs?.enabled !== false) {
+      const dialogManager = new DialogManager(dialogs || {});
+      dialogManager.injectDialogStyles();
+      dialogManagerRef.current = dialogManager;
+    }
 
     const config: AccountSwitcherConfig = {
       backendUrl,
@@ -78,7 +89,8 @@ export function AccountSwitcherProvider({
     clientRef.current = client;
 
     // Set up session change listener
-    client.on(MESSAGE_TYPES.SESSION_CHANGED, (sessionData: any) => {
+    client.on(MESSAGE_TYPES.SESSION_CHANGED, (data: any) => {
+      const sessionData = data.payload || data;
       const newSession: Session = {
         isAuthenticated: sessionData.isAuthenticated || false,
         currentUser: sessionData.currentUser || null,
@@ -90,12 +102,14 @@ export function AccountSwitcherProvider({
     });
 
     // Set up account change listener
-    client.on(MESSAGE_TYPES.ACCOUNT_SWITCHED, (user: any) => {
+    client.on(MESSAGE_TYPES.ACCOUNT_SWITCHED, (data: any) => {
+      const user = data.payload || data;
       onAccountChange?.(user);
     });
 
     // Set up error listener
-    client.on(MESSAGE_TYPES.ERROR, (err: any) => {
+    client.on(MESSAGE_TYPES.ERROR, (data: any) => {
+      const err = data.payload || data;
       const error = new Error(err.message || 'Unknown error');
       setError(error);
       onError?.(error);
@@ -103,7 +117,8 @@ export function AccountSwitcherProvider({
 
     // Set up resize listener
     if (autoResize) {
-      client.on(MESSAGE_TYPES.SIZE_CHANGED, (payload: any) => {
+      client.on(MESSAGE_TYPES.SIZE_CHANGED, (data: any) => {
+        const payload = data.payload || data;
         const height = payload.height || minHeight;
         const constrainedHeight = maxHeight ? Math.min(height, maxHeight) : height;
         const finalHeight = Math.max(constrainedHeight, minHeight);
@@ -113,7 +128,8 @@ export function AccountSwitcherProvider({
     }
 
     // Set up navigation handlers
-    client.on(MESSAGE_TYPES.ADD_ACCOUNT, (payload: any) => {
+    client.on(MESSAGE_TYPES.ADD_ACCOUNT, (data: any) => {
+      const payload = data.payload || data;
       if (payload.landing_url) {
         if (onNavigateToAddAccount) {
           onNavigateToAddAccount(payload.landing_url);
@@ -123,7 +139,8 @@ export function AccountSwitcherProvider({
       }
     });
 
-    client.on(MESSAGE_TYPES.MANAGE_ACCOUNT, (payload: any) => {
+    client.on(MESSAGE_TYPES.MANAGE_ACCOUNT, (data: any) => {
+      const payload = data.payload || data;
       if (payload.management_url) {
         if (onNavigateToManageAccount) {
           onNavigateToManageAccount(payload.management_url);
@@ -133,7 +150,8 @@ export function AccountSwitcherProvider({
       }
     });
 
-    client.on(MESSAGE_TYPES.UPDATE_AVATAR, (payload: any) => {
+    client.on(MESSAGE_TYPES.UPDATE_AVATAR, (data: any) => {
+      const payload = data.payload || data;
       if (payload.avatar_url) {
         if (onNavigateToAvatarUpdate) {
           onNavigateToAvatarUpdate(payload.avatar_url);
@@ -143,19 +161,60 @@ export function AccountSwitcherProvider({
       }
     });
 
+    // Set up unified URL redirect handler (Unified Action Protocol)
+    client.on(MESSAGE_TYPES.URL_REDIRECT, (data: any) => {
+      const payload = data.payload || data;
+      const redirectPayload: UrlRedirectPayload = {
+        url: payload.url,
+        reason: payload.reason,
+        openInNewTab: payload.openInNewTab || false,
+      };
+
+      if (onNavigate) {
+        // Use new unified navigation handler
+        onNavigate(redirectPayload);
+      } else {
+        // Fallback to legacy handlers or default behavior
+        const { url, reason, openInNewTab } = redirectPayload;
+
+        // Try legacy handlers first based on reason
+        if (reason === 'add-account' && onNavigateToAddAccount) {
+          onNavigateToAddAccount(url);
+        } else if (reason === 'manage-account' && onNavigateToManageAccount) {
+          onNavigateToManageAccount(url);
+        } else if (reason === 'update-avatar' && onNavigateToAvatarUpdate) {
+          onNavigateToAvatarUpdate(url);
+        } else {
+          // Default navigation behavior
+          if (openInNewTab) {
+            window.open(url, '_blank');
+          } else {
+            window.location.href = url;
+          }
+        }
+      }
+    });
+
     // Set up dialog handlers
     if (dialogs?.enabled !== false) {
       // Confirm dialog
       client.on(MESSAGE_TYPES.CONFIRM_REQUEST, async (data: any) => {
+        if (debug) {
+          console.log('[AccountSwitcher] CONFIRM_REQUEST received:', data);
+        }
         const { requestId, payload } = data;
 
         try {
           let result: boolean;
 
           if (onConfirmRequest) {
+            // Use custom handler if provided
             result = await onConfirmRequest(payload as ConfirmPayload);
+          } else if (dialogManagerRef.current) {
+            // Use custom dialog manager
+            result = await dialogManagerRef.current.showConfirm(payload as ConfirmPayload);
           } else {
-            // Default browser confirm
+            // Fallback to browser confirm
             result = window.confirm(payload.message);
           }
 
@@ -174,21 +233,34 @@ export function AccountSwitcherProvider({
         const { requestId, payload } = data;
 
         try {
-          let result: string | null;
+          let value: string | null = null;
+          let cancelled = true;
 
           if (onPromptRequest) {
-            result = await onPromptRequest(payload as PromptPayload);
+            // Use custom handler if provided
+            const customResult = await onPromptRequest(payload as PromptPayload);
+            value = customResult;
+            cancelled = customResult === null;
+          } else if (dialogManagerRef.current) {
+            // Use custom dialog manager
+            const result = await dialogManagerRef.current.showPrompt(payload as PromptPayload);
+            value = result.value;
+            cancelled = result.cancelled;
           } else {
-            // Default browser prompt
-            result = window.prompt(payload.message, payload.defaultValue || '');
+            // Fallback to browser prompt
+            const browserResult = window.prompt(payload.message, payload.defaultValue || '');
+            value = browserResult;
+            cancelled = browserResult === null;
           }
 
           client.sendDialogResponse(MESSAGE_TYPES.REQUEST_RESPONSE, requestId, {
-            value: result,
+            value,
+            cancelled,
           });
         } catch (err) {
           client.sendDialogResponse(MESSAGE_TYPES.REQUEST_RESPONSE, requestId, {
             value: null,
+            cancelled: true,
           });
         }
       });
@@ -199,15 +271,23 @@ export function AccountSwitcherProvider({
 
         try {
           if (onAlertRequest) {
+            // Use custom handler if provided
             await onAlertRequest(payload as AlertPayload);
+          } else if (dialogManagerRef.current) {
+            // Use custom dialog manager
+            await dialogManagerRef.current.showAlert(payload as AlertPayload);
           } else {
-            // Default browser alert
+            // Fallback to browser alert
             window.alert(payload.message);
           }
 
-          client.sendDialogResponse(MESSAGE_TYPES.REQUEST_RESPONSE, requestId, {});
+          client.sendDialogResponse(MESSAGE_TYPES.REQUEST_RESPONSE, requestId, {
+            acknowledged: true,
+          });
         } catch (err) {
-          client.sendDialogResponse(MESSAGE_TYPES.REQUEST_RESPONSE, requestId, {});
+          client.sendDialogResponse(MESSAGE_TYPES.REQUEST_RESPONSE, requestId, {
+            acknowledged: false,
+          });
         }
       });
     }

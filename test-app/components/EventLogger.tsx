@@ -26,7 +26,7 @@ export function EventLogger({ maxEvents = 100 }: EventLoggerProps) {
 
   useEffect(() => {
     if (!isPaused) {
-      logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      // logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [events, isPaused]);
 
