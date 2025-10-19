@@ -29,3 +29,7 @@ yarn-error.log*
 
 # Testing
 coverage/
+
+# Next.js
+test-app/.next/
+test-app/.next

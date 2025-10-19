@@ -129,9 +129,9 @@ export function SessionDisplay() {
           <label className="label">All Accounts ({accounts.length})</label>
           {accounts.length > 0 ? (
             <div className="space-y-2">
-              {accounts.map((account) => (
+              {accounts.map((account, index) => (
                 <div
-                  key={account.uuid}
+                  key={account.uuid || `account-${index}`}
                   className={`flex items-center gap-3 p-2 rounded-lg border ${
                     account.uuid === currentUser?.uuid
                       ? 'bg-primary-50 border-primary-300'

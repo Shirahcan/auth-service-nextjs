@@ -56,6 +56,34 @@ export function AccountSwitcherProvider({
   const clientRef = useRef<PostMessageClient | null>(null);
   const dialogManagerRef = useRef<DialogManager | null>(null);
 
+  // Use refs for callbacks to avoid recreating PostMessageClient on every prop change
+  const debugRef = useRef(debug);
+  const onSessionChangeRef = useRef(onSessionChange);
+  const onAccountChangeRef = useRef(onAccountChange);
+  const onErrorRef = useRef(onError);
+  const onConfirmRequestRef = useRef(onConfirmRequest);
+  const onPromptRequestRef = useRef(onPromptRequest);
+  const onAlertRequestRef = useRef(onAlertRequest);
+  const onNavigateRef = useRef(onNavigate);
+  const onNavigateToAddAccountRef = useRef(onNavigateToAddAccount);
+  const onNavigateToManageAccountRef = useRef(onNavigateToManageAccount);
+  const onNavigateToAvatarUpdateRef = useRef(onNavigateToAvatarUpdate);
+
+  // Update refs whenever callbacks change
+  useEffect(() => {
+    debugRef.current = debug;
+    onSessionChangeRef.current = onSessionChange;
+    onAccountChangeRef.current = onAccountChange;
+    onErrorRef.current = onError;
+    onConfirmRequestRef.current = onConfirmRequest;
+    onPromptRequestRef.current = onPromptRequest;
+    onAlertRequestRef.current = onAlertRequest;
+    onNavigateRef.current = onNavigate;
+    onNavigateToAddAccountRef.current = onNavigateToAddAccount;
+    onNavigateToManageAccountRef.current = onNavigateToManageAccount;
+    onNavigateToAvatarUpdateRef.current = onNavigateToAvatarUpdate;
+  });
+
   // Initialize PostMessage client
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -98,7 +126,7 @@ export function AccountSwitcherProvider({
       };
 
       setSession(newSession);
-      onSessionChange?.(newSession);
+      onSessionChangeRef.current?.(newSession);
     });
 
     // Set up account change listener
@@ -120,7 +148,7 @@ export function AccountSwitcherProvider({
           };
 
           // Call the callback with the full user object
-          onAccountChange?.(switchedUser);
+          onAccountChangeRef.current?.(switchedUser);
 
           return newSession;
         }
@@ -138,27 +166,19 @@ export function AccountSwitcherProvider({
       const err = data.payload || data;
       const error = new Error(err.message || 'Unknown error');
       setError(error);
-      onError?.(error);
+      onErrorRef.current?.(error);
     });
 
-    // Set up resize listener
-    if (autoResize) {
-      client.on(MESSAGE_TYPES.SIZE_CHANGED, (data: any) => {
-        const payload = data.payload || data;
-        const height = payload.height || minHeight;
-        const constrainedHeight = maxHeight ? Math.min(height, maxHeight) : height;
-        const finalHeight = Math.max(constrainedHeight, minHeight);
-
-        onResize?.(finalHeight);
-      });
-    }
+    // NOTE: SIZE_CHANGED is now handled directly in AccountSwitcher component
+    // using direct DOM manipulation to avoid re-renders. If you need resize notifications,
+    // use the onHeightChange prop on the AccountSwitcher component instead.
 
     // Set up navigation handlers
     client.on(MESSAGE_TYPES.ADD_ACCOUNT, (data: any) => {
       const payload = data.payload || data;
       if (payload.landing_url) {
-        if (onNavigateToAddAccount) {
-          onNavigateToAddAccount(payload.landing_url);
+        if (onNavigateToAddAccountRef.current) {
+          onNavigateToAddAccountRef.current(payload.landing_url);
         } else {
           window.location.href = payload.landing_url;
         }
@@ -168,8 +188,8 @@ export function AccountSwitcherProvider({
     client.on(MESSAGE_TYPES.MANAGE_ACCOUNT, (data: any) => {
       const payload = data.payload || data;
       if (payload.management_url) {
-        if (onNavigateToManageAccount) {
-          onNavigateToManageAccount(payload.management_url);
+        if (onNavigateToManageAccountRef.current) {
+          onNavigateToManageAccountRef.current(payload.management_url);
         } else {
           window.location.href = payload.management_url;
         }
@@ -179,8 +199,8 @@ export function AccountSwitcherProvider({
     client.on(MESSAGE_TYPES.UPDATE_AVATAR, (data: any) => {
       const payload = data.payload || data;
       if (payload.avatar_url) {
-        if (onNavigateToAvatarUpdate) {
-          onNavigateToAvatarUpdate(payload.avatar_url);
+        if (onNavigateToAvatarUpdateRef.current) {
+          onNavigateToAvatarUpdateRef.current(payload.avatar_url);
         } else {
           window.location.href = payload.avatar_url;
         }
@@ -196,20 +216,20 @@ export function AccountSwitcherProvider({
         openInNewTab: payload.openInNewTab || false,
       };
 
-      if (onNavigate) {
+      if (onNavigateRef.current) {
         // Use new unified navigation handler
-        onNavigate(redirectPayload);
+        onNavigateRef.current(redirectPayload);
       } else {
         // Fallback to legacy handlers or default behavior
         const { url, reason, openInNewTab } = redirectPayload;
 
         // Try legacy handlers first based on reason
-        if (reason === 'add-account' && onNavigateToAddAccount) {
-          onNavigateToAddAccount(url);
-        } else if (reason === 'manage-account' && onNavigateToManageAccount) {
-          onNavigateToManageAccount(url);
-        } else if (reason === 'update-avatar' && onNavigateToAvatarUpdate) {
-          onNavigateToAvatarUpdate(url);
+        if (reason === 'add-account' && onNavigateToAddAccountRef.current) {
+          onNavigateToAddAccountRef.current(url);
+        } else if (reason === 'manage-account' && onNavigateToManageAccountRef.current) {
+          onNavigateToManageAccountRef.current(url);
+        } else if (reason === 'update-avatar' && onNavigateToAvatarUpdateRef.current) {
+          onNavigateToAvatarUpdateRef.current(url);
         } else {
           // Default navigation behavior
           if (openInNewTab) {
@@ -233,9 +253,9 @@ export function AccountSwitcherProvider({
         try {
           let result: boolean;
 
-          if (onConfirmRequest) {
+          if (onConfirmRequestRef.current) {
             // Use custom handler if provided
-            result = await onConfirmRequest(payload as ConfirmPayload);
+            result = await onConfirmRequestRef.current(payload as ConfirmPayload);
           } else if (dialogManagerRef.current) {
             // Use custom dialog manager
             result = await dialogManagerRef.current.showConfirm(payload as ConfirmPayload);
@@ -262,9 +282,9 @@ export function AccountSwitcherProvider({
           let value: string | null = null;
           let cancelled = true;
 
-          if (onPromptRequest) {
+          if (onPromptRequestRef.current) {
             // Use custom handler if provided
-            const customResult = await onPromptRequest(payload as PromptPayload);
+            const customResult = await onPromptRequestRef.current(payload as PromptPayload);
             value = customResult;
             cancelled = customResult === null;
           } else if (dialogManagerRef.current) {
@@ -296,9 +316,9 @@ export function AccountSwitcherProvider({
         const { requestId, payload } = data;
 
         try {
-          if (onAlertRequest) {
+          if (onAlertRequestRef.current) {
             // Use custom handler if provided
-            await onAlertRequest(payload as AlertPayload);
+            await onAlertRequestRef.current(payload as AlertPayload);
           } else if (dialogManagerRef.current) {
             // Use custom dialog manager
             await dialogManagerRef.current.showAlert(payload as AlertPayload);
@@ -445,14 +465,14 @@ export function AccountSwitcherProvider({
         const sessionData = await clientRef.current!.getSession();
         setSession(sessionData);
       } catch (err) {
-        if (debug) {
+        if (debugRef.current) {
           console.error('[AccountSwitcherProvider] Failed to fetch initial session:', err);
         }
       } finally {
         setIsLoading(false);
       }
     }, 1000); // Give the iframe time to complete handshake
-  }, [debug]);
+  }, []); // No dependencies - uses only refs and setState
 
   const value: AccountSwitcherContextValue = {
     session,

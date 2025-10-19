@@ -27,7 +27,6 @@ export function AccountSwitcher({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [embedUrl, setEmbedUrl] = useState<string | null>(null);
-  const [iframeHeight, setIframeHeight] = useState(initialHeight);
   const { registerIframe } = useAccountSwitcherContext();
 
   // Fetch widget token from backend (backend should implement this endpoint)
@@ -98,8 +97,9 @@ export function AccountSwitcher({
       if (!message || message.type !== 'SIZE_CHANGED') return;
 
       const payload = message.payload || message;
-      if (payload.height) {
-        setIframeHeight(payload.height);
+      if (payload.height && iframeRef.current) {
+        // Use direct DOM manipulation instead of state update to avoid re-render
+        iframeRef.current.style.height = `${payload.height}px`;
         onHeightChange?.(payload.height);
       }
     };
@@ -115,7 +115,7 @@ export function AccountSwitcher({
     return (
       <div
         className={`${className} flex items-center justify-center`}
-        style={{ width, height: iframeHeight }}
+        style={{ width, height: initialHeight }}
       >
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
       </div>
@@ -126,7 +126,7 @@ export function AccountSwitcher({
     return (
       <div
         className={`${className} flex items-center justify-center text-red-500`}
-        style={{ width, height: iframeHeight }}
+        style={{ width, height: initialHeight }}
       >
         <p>Failed to load account switcher</p>
       </div>
@@ -138,7 +138,7 @@ export function AccountSwitcher({
       <iframe
         ref={iframeRef}
         src={embedUrl || ''}
-        style={{ width, height: iframeHeight }}
+        style={{ width, height: initialHeight }}
         className="border-0 rounded-lg shadow-lg"
         title="Account Switcher"
         sandbox="allow-same-origin allow-scripts allow-forms"
