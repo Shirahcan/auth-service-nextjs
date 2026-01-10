@@ -171,3 +171,29 @@ export type PostMessageEventHandler<T = any> = (payload: T) => void;
  * URL redirect payload (re-exported from message-protocol for convenience)
  */
 export type { UrlRedirectPayload } from './message-protocol';
+
+/**
+ * Payload for setting session data from external login
+ */
+export interface SetSessionPayload {
+  isAuthenticated: boolean;
+  currentUser: {
+    uuid: string;
+    name: string;
+    email: string;
+    avatar?: string;
+    roles?: string[];
+    auth_token?: string;
+  };
+  accounts: Array<{
+    uuid: string;
+    name: string;
+    email: string;
+    avatar?: string;
+    is_active: boolean;
+    is_primary: boolean;
+    roles?: string[];
+  }>;
+  token: string;
+  session_id: string;
+}

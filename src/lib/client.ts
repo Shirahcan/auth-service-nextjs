@@ -1,4 +1,4 @@
-import type { Session, AccountSwitcherConfig } from './types';
+import type { Session, AccountSwitcherConfig, SetSessionPayload } from './types';
 import { MESSAGE_TYPES, type PostMessageData } from './message-protocol';
 import { ACTIONS } from './actions';
 import { PROTOCOL_VERSION } from './message-utils';
@@ -269,6 +269,13 @@ export class PostMessageClient {
       action: ACTIONS.GET_ACCOUNTS,
       params: {},
     });
+  }
+
+  /**
+   * Set session from external login (e.g., host application's login flow)
+   */
+  async setSession(sessionData: SetSessionPayload): Promise<void> {
+    return this.request(MESSAGE_TYPES.SET_SESSION, sessionData);
   }
 
   /**

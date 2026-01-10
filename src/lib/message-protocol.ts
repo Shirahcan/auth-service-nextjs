@@ -38,6 +38,10 @@ export const MESSAGE_TYPES = {
   TOKEN_REFRESHED: 'TOKEN_REFRESHED',      // iframe → host: Auth token refreshed
   SIZE_CHANGED: 'SIZE_CHANGED',            // iframe → host: Content height changed
 
+  // External session management
+  SET_SESSION: 'SET_SESSION',              // host → iframe: Set session from external login
+  SESSION_SET: 'SESSION_SET',              // iframe → host: Confirm session was set
+
   // Page context messages
   SET_PAGE_URL: 'SET_PAGE_URL',            // host → iframe: Update current page URL
 

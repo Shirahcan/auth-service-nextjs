@@ -16,6 +16,9 @@ export const ACTIONS = {
   // Profile management actions
   MANAGE_ACCOUNT: 'manage-account',
   UPDATE_AVATAR: 'update-avatar',
+
+  // Session management actions
+  SET_SESSION: 'set-session',  // Set session data from host (external login)
 } as const;
 
 /**
