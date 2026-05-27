@@ -19,6 +19,7 @@ export default defineConfig({
       ['tests/unit/sharing/multiAccountAutoAdd.test.ts', 'jsdom'],
       ['tests/unit/sharing/HandoffLanding.test.tsx', 'jsdom'],
       ['tests/unit/sharing/useHandoffArrival.test.tsx', 'jsdom'],
+      ['tests/unit/sharing/PrepEmbed.test.tsx', 'jsdom'],
     ],
   },
 });

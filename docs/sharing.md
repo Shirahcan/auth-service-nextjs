@@ -153,7 +153,28 @@ npx vitest run tests/unit/lib/                 # message-protocol slugs
 # (E2E Playwright suite for the full 2-tab redirect lives in Phase G2 — requires starter apps)
 ```
 
+## `<PrepEmbed/>` — Prep–Sign–Promote iframe (v1.4)
+
+For two-phase cross-product flows (sign-now, promote-after-payment), pair with the PHP helper's `Sharing::prepare`:
+
+```tsx
+import { PrepEmbed } from '@benbraide/auth-service-nextjs/sharing';
+
+// `prep` comes from your PHP backend's Sharing::prepare(...)
+<PrepEmbed
+  prepResult={prep}
+  onSigned={({ prepId }) => continueCheckout(prepId)}
+  onFailed={({ error }) => showSignError(error)}
+  height={600}
+/>
+```
+
+The component renders the peer's signing iframe and listens for the origin-validated `prep-signed` / `prep-sign-failed` postMessage events. On `onSigned`, your flow should: take payment, call `Sharing::shareUser` on the PHP backend (post-payment user-share creation), then call `Sharing::promote` to flip the peer's TEMP record into a permanent record.
+
+Full pattern guide: **`auth-service-helper/docs/sharing-prep.md`**.
+
 ## References
 
 - PHP helper Sharing/ guide: `auth-service-helper/docs/sharing.md`
-- Spec: `auth-service-helper/docs/superpowers/specs/2026-05-26-inter-product-communication-design.md`
+- Prep–Sign–Promote guide: `auth-service-helper/docs/sharing-prep.md`
+- Specs: `auth-service-helper/docs/superpowers/specs/2026-05-26-inter-product-communication-design.md` + `2026-05-27-prep-sign-promote-pattern.md`

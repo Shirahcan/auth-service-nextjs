@@ -19,3 +19,12 @@ export type {
   HandoffUser,
   ConsumeHandoffTokenOptions,
 } from './types';
+
+// Prep–Sign–Promote (v1.4)
+export { PrepEmbed } from './PrepEmbed';
+export type {
+  PrepEmbedProps,
+  PrepEmbedSignedEvent,
+  PrepEmbedFailedEvent,
+  PrepResultLike,
+} from './PrepEmbed';

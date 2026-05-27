@@ -26,6 +26,10 @@ export const MESSAGE_TYPES = {
   ADD_ACCOUNT_WITH_TOKEN_OK: 'add-account-with-token-ok',            // iframe → host: cookie written, account appended
   ADD_ACCOUNT_WITH_TOKEN_FAILED: 'add-account-with-token-failed',    // iframe → host: backend rejected the session token
 
+  // Prep–Sign–Promote pattern (v1.4 sharing/prep/*)
+  PREP_SIGNED:      'prep-signed',         // peer iframe → host: signature captured, prep flipped to 'signed'
+  PREP_SIGN_FAILED: 'prep-sign-failed',    // peer iframe → host: signature rejected by intent handler
+
   MANAGE_ACCOUNT: 'MANAGE_ACCOUNT',        // iframe → host: Request account management flow
   UPDATE_AVATAR: 'UPDATE_AVATAR',          // iframe → host: Request avatar update flow
   LOGOUT_ACCOUNT: 'LOGOUT_ACCOUNT',        // host → iframe: Request logout specific account
@@ -150,5 +154,26 @@ export interface AddAccountWithTokenOkPayload {
  */
 export interface AddAccountWithTokenFailedPayload {
   reason: string;
+  message?: string;
+}
+
+/**
+ * Prep–Sign–Promote (v1.4) — iframe → host: signature captured.
+ * Fires from the peer's /sharing/embed/{slug}/{prep_id} surface after a
+ * successful POST to .../submit. The orchestrator's <PrepEmbed> listens
+ * for this to chain into Sharing::shareUser + Sharing::promote.
+ */
+export interface PrepSignedPayload {
+  prep_id: string;
+}
+
+/**
+ * Prep–Sign–Promote (v1.4) — iframe → host: signature rejected.
+ * `error` mirrors the JSON body's `error` field from /submit (e.g.
+ * `handler_rejected`, `invalid_state`, `not_found`).
+ */
+export interface PrepSignFailedPayload {
+  prep_id: string;
+  error: string;
   message?: string;
 }
