@@ -1,6 +1,15 @@
 import { defineConfig } from 'vitest/config';
+import path from 'node:path';
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      // next/navigation isn't installed in this package; tests vi.mock() it,
+      // but the import-analysis pass still needs a resolvable id. Point at a
+      // tiny stub module so transforms succeed before the mock kicks in.
+      'next/navigation': path.resolve(__dirname, 'tests/stubs/next-navigation.ts'),
+    },
+  },
   test: {
     environment: 'node',
     globals: false,
