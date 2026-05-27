@@ -30,6 +30,15 @@ yarn-error.log*
 # Testing
 coverage/
 
-# Next.js
+# Next.js build output (test-app + any consumer)
 test-app/.next/
 test-app/.next
+.next/
+
+# npm pack output
+*.tgz
+
+# Claude Code local config + harness temp files
+.claude/
+CLAUDE.md
+tmpclaude-*
