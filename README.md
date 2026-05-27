@@ -10,6 +10,7 @@ Next.js/React component library for integrating iframe-based account switcher wi
 ✅ **Auto-Resize** - Iframe automatically adjusts height based on content
 ✅ **Tree-Shakeable** - Modern ESM and CJS builds with optimized bundle size
 ✅ **Zero Dependencies** - Only peer dependencies on React 18+
+✅ **Cross-Product Handoff** - `@benbraide/auth-service-nextjs/sharing` ships the destination-side `/auth/handoff` route handler, landing page, multi-account auto-add primitive, and arrival toast. See [docs/sharing.md](docs/sharing.md).
 
 ## Installation
 
