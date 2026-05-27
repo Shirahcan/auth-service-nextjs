@@ -20,6 +20,12 @@ export const MESSAGE_TYPES = {
   ACCOUNT_SWITCHED: 'ACCOUNT_SWITCHED',    // iframe → host: Account switch completed
   ADD_ACCOUNT: 'ADD_ACCOUNT',              // host → iframe: Request add account flow
   ACCOUNT_ADDED: 'ACCOUNT_ADDED',          // iframe → host: Account added successfully
+
+  // Cross-product handoff (Sharing protocol — F3/F4/A6)
+  ADD_ACCOUNT_WITH_TOKEN: 'add-account-with-token',                  // host → iframe: push a pre-authenticated account
+  ADD_ACCOUNT_WITH_TOKEN_OK: 'add-account-with-token-ok',            // iframe → host: cookie written, account appended
+  ADD_ACCOUNT_WITH_TOKEN_FAILED: 'add-account-with-token-failed',    // iframe → host: backend rejected the session token
+
   MANAGE_ACCOUNT: 'MANAGE_ACCOUNT',        // iframe → host: Request account management flow
   UPDATE_AVATAR: 'UPDATE_AVATAR',          // iframe → host: Request avatar update flow
   LOGOUT_ACCOUNT: 'LOGOUT_ACCOUNT',        // host → iframe: Request logout specific account
@@ -111,4 +117,38 @@ export interface UrlRedirectPayload {
   url: string;
   reason?: string;
   openInNewTab?: boolean;
+}
+
+/**
+ * Sharing protocol — request payload sent by `multiAccountAutoAdd` (F4) to the
+ * auth-service iframe (A6). The iframe redeems the session token at its own
+ * backend, writes the destination-scoped session cookie, and acks with
+ * ADD_ACCOUNT_WITH_TOKEN_OK (or ..._FAILED).
+ */
+export interface AddAccountWithTokenPayload {
+  /** UUID of the user being added — must match the user the session token was issued for. */
+  accountUuid: string;
+  /** Short-lived session token returned by the handoff exchange (F1). */
+  sessionToken: string;
+}
+
+/**
+ * Sharing protocol — iframe → host: cookie written and account appended.
+ */
+export interface AddAccountWithTokenOkPayload {
+  accountUuid: string;
+}
+
+/**
+ * Sharing protocol — iframe → host: redemption failed.
+ *
+ * `reason` is one of:
+ * - `http_401` — session token invalid / expired (auth-service rejected)
+ * - `http_4xx` / `http_5xx` — generic upstream error
+ * - `network` — fetch to iframe's own backend failed
+ * - `mismatch` — session token's user didn't match `accountUuid`
+ */
+export interface AddAccountWithTokenFailedPayload {
+  reason: string;
+  message?: string;
 }
