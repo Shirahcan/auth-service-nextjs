@@ -1,4 +1,5 @@
 import type { UrlRedirectPayload as UrlRedirectPayloadType } from './message-protocol';
+import type { PostMessageClient } from './client';
 
 /**
  * User data structure from auth service
@@ -118,6 +119,19 @@ export interface AccountSwitcherContextValue {
   logoutAll: () => Promise<void>;
   refresh: () => Promise<void>;
   registerIframe: (iframe: HTMLIFrameElement, origin: string) => void;
+  /**
+   * The live PostMessage client, or `null` until the provider's mount effect
+   * has initialized it. Consumers that talk to the iframe directly — e.g. the
+   * cross-product handoff — must wait for this to become non-null. Exposed for
+   * `sharing/multiAccountAutoAdd`.
+   */
+  client: PostMessageClient | null;
+  /**
+   * Fire a fully-enveloped, fire-and-forget message at the auth-service iframe
+   * (auto-attaches requestId/timestamp/version). No-ops until the client +
+   * iframe are ready. Exposed for the handoff flow.
+   */
+  sendMessage: (type: string, payload?: unknown) => void;
 }
 
 /**

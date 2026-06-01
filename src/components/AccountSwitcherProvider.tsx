@@ -14,7 +14,22 @@ import { PostMessageClient } from '../lib/client';
 import { MESSAGE_TYPES } from '../lib/message-protocol';
 import { DialogManager } from '../lib/dialogs';
 
-const AccountSwitcherContext = createContext<AccountSwitcherContextValue | null>(null);
+// Cross-bundle singleton context.
+//
+// tsup builds this package as multiple entry points (index, components, hooks,
+// sharing) with `splitting: false`, which DUPLICATES this module — and its
+// `createContext()` call — into every entry bundle. That yields distinct
+// Context objects, so a Provider imported from one entry (e.g. the root) and a
+// consumer imported from another (e.g. `/sharing`'s HandoffLanding) never
+// match, and the consumer reads `null`. Anchoring the Context on `globalThis`
+// behind a stable `Symbol.for()` key guarantees exactly ONE shared Context
+// object across all bundles at runtime. See tsup.config.ts.
+const CONTEXT_KEY = Symbol.for('@benbraide/auth-service-nextjs/AccountSwitcherContext');
+type AccountSwitcherReactContext = React.Context<AccountSwitcherContextValue | null>;
+const contextRegistry = globalThis as unknown as Record<symbol, AccountSwitcherReactContext | undefined>;
+const AccountSwitcherContext: AccountSwitcherReactContext =
+  contextRegistry[CONTEXT_KEY] ??
+  (contextRegistry[CONTEXT_KEY] = createContext<AccountSwitcherContextValue | null>(null));
 
 export interface AccountSwitcherProviderProps extends AccountSwitcherConfig {
   children: React.ReactNode;
@@ -53,6 +68,10 @@ export function AccountSwitcherProvider({
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  // State mirror of clientRef so the context value updates (and consumers such
+  // as HandoffLanding re-render) once the PostMessage client is initialized in
+  // the mount effect below.
+  const [activeClient, setActiveClient] = useState<PostMessageClient | null>(null);
   const clientRef = useRef<PostMessageClient | null>(null);
   const dialogManagerRef = useRef<DialogManager | null>(null);
 
@@ -115,6 +134,9 @@ export function AccountSwitcherProvider({
 
     const client = new PostMessageClient(config);
     clientRef.current = client;
+    // Publish into state so the context value exposes a live `client` to
+    // consumers (e.g. the cross-product handoff) once it's ready.
+    setActiveClient(client);
 
     // Set up session change listener
     client.on(MESSAGE_TYPES.SESSION_CHANGED, (data: any) => {
@@ -341,6 +363,7 @@ export function AccountSwitcherProvider({
     return () => {
       client.destroy();
       clientRef.current = null;
+      setActiveClient(null);
     };
   }, []);
 
@@ -474,6 +497,14 @@ export function AccountSwitcherProvider({
     }, 1000); // Give the iframe time to complete handshake
   }, []); // No dependencies - uses only refs and setState
 
+  const sendMessage = useCallback((type: string, payload?: unknown) => {
+    if (!clientRef.current) {
+      console.warn('[AccountSwitcherProvider] Client not initialized, cannot send message:', type);
+      return;
+    }
+    clientRef.current.send(type, payload);
+  }, []);
+
   const value: AccountSwitcherContextValue = {
     session,
     isLoading,
@@ -486,6 +517,8 @@ export function AccountSwitcherProvider({
     logoutAll,
     refresh,
     registerIframe,
+    client: activeClient,
+    sendMessage,
   };
 
   return (

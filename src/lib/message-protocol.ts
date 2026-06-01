@@ -22,9 +22,13 @@ export const MESSAGE_TYPES = {
   ACCOUNT_ADDED: 'ACCOUNT_ADDED',          // iframe → host: Account added successfully
 
   // Cross-product handoff (Sharing protocol — F3/F4/A6)
-  ADD_ACCOUNT_WITH_TOKEN: 'add-account-with-token',                  // host → iframe: push a pre-authenticated account
-  ADD_ACCOUNT_WITH_TOKEN_OK: 'add-account-with-token-ok',            // iframe → host: cookie written, account appended
-  ADD_ACCOUNT_WITH_TOKEN_FAILED: 'add-account-with-token-failed',    // iframe → host: backend rejected the session token
+  // Values MUST be SCREAMING_SNAKE to match the auth-service iframe's own
+  // MESSAGE_TYPES registry (resources/js/widgets/message-protocol.js). The
+  // iframe's isValidMessage() whitelists by value, so a kebab-case slug is
+  // silently dropped and the handoff never completes.
+  ADD_ACCOUNT_WITH_TOKEN: 'ADD_ACCOUNT_WITH_TOKEN',                  // host → iframe: push a pre-authenticated account
+  ADD_ACCOUNT_WITH_TOKEN_OK: 'ADD_ACCOUNT_WITH_TOKEN_OK',            // iframe → host: cookie written, account appended
+  ADD_ACCOUNT_WITH_TOKEN_FAILED: 'ADD_ACCOUNT_WITH_TOKEN_FAILED',    // iframe → host: backend rejected the session token
 
   // Prep–Sign–Promote pattern (v1.4 sharing/prep/*)
   PREP_SIGNED:      'prep-signed',         // peer iframe → host: signature captured, prep flipped to 'signed'

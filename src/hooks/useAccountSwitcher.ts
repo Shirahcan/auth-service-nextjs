@@ -13,6 +13,8 @@ export function useAccountSwitcher() {
     logoutAccount,
     logoutAll,
     refresh,
+    client,
+    sendMessage,
   } = useAccountSwitcherContext();
 
   return {
@@ -23,5 +25,10 @@ export function useAccountSwitcher() {
     logoutAccount,
     logoutAll,
     refresh,
+    // The live PostMessage client + sender, needed by the cross-product handoff
+    // (HandoffLanding → multiAccountAutoAdd). `client` is null until the
+    // provider's mount effect initializes it.
+    client,
+    sendMessage,
   };
 }

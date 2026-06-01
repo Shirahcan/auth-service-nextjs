@@ -7,16 +7,20 @@ import {
 } from '../../../src/lib/message-protocol';
 
 describe('MESSAGE_TYPES — ADD_ACCOUNT_WITH_TOKEN trio', () => {
-  it('exports the request type with the wire-format slug', () => {
-    expect(MESSAGE_TYPES.ADD_ACCOUNT_WITH_TOKEN).toBe('add-account-with-token');
+  // The auth-service iframe (resources/js/widgets/message-protocol.js) whitelists
+  // incoming message `type`s against its own SCREAMING_SNAKE registry via
+  // isValidMessage(), so these values MUST match it exactly or the iframe
+  // silently drops the handoff message.
+  it('exports the request type matching the auth-service iframe registry', () => {
+    expect(MESSAGE_TYPES.ADD_ACCOUNT_WITH_TOKEN).toBe('ADD_ACCOUNT_WITH_TOKEN');
   });
 
   it('exports the ok response type', () => {
-    expect(MESSAGE_TYPES.ADD_ACCOUNT_WITH_TOKEN_OK).toBe('add-account-with-token-ok');
+    expect(MESSAGE_TYPES.ADD_ACCOUNT_WITH_TOKEN_OK).toBe('ADD_ACCOUNT_WITH_TOKEN_OK');
   });
 
   it('exports the failed response type', () => {
-    expect(MESSAGE_TYPES.ADD_ACCOUNT_WITH_TOKEN_FAILED).toBe('add-account-with-token-failed');
+    expect(MESSAGE_TYPES.ADD_ACCOUNT_WITH_TOKEN_FAILED).toBe('ADD_ACCOUNT_WITH_TOKEN_FAILED');
   });
 
   it('does not collide with any existing slug', () => {

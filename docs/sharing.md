@@ -56,6 +56,8 @@ export default function Page() {
 
 The landing component drives `multiAccountAutoAdd` (sends `ADD_ACCOUNT_WITH_TOKEN` to the auth-service iframe), awaits the OK ack, switches to the new account, then redirects to `${next}?_toast=Now+viewing+as+<name>`.
 
+> **Requirements.** The landing route MUST be rendered inside `<AccountSwitcherProvider>`, **and** an `<AccountSwitcher>` iframe must be mounted somewhere in that tree (e.g. your app shell/header). The provider needs a registered iframe with a completed handshake to post the handoff message to. `HandoffLanding` polls for that readiness and only gives up — redirecting to `?error=handoff_provider_missing` — after `providerReadyTimeoutMs` (default 8000ms), so a brief async handshake won't race it.
+
 ## 3. Render the arrival toast
 
 ```tsx
@@ -93,9 +95,9 @@ The route handler redirects to `loginPath?error=handoff_<reason>` on failure. Re
 | `unknown` | 5xx or malformed response |
 | `network` | Fetch threw or 5s timeout |
 | `mismatch` | `multiAccountAutoAdd` received an OK ack with a different `accountUuid` |
-| `provider_missing` | `<AccountSwitcherProvider>` is not mounted; `HandoffLanding` cannot acquire the postMessage client |
+| `provider_missing` | `<AccountSwitcherProvider>` is absent, or its postMessage client + iframe handshake didn't become ready within `providerReadyTimeoutMs` (default 8s) |
 | `missing_params` | `account_uuid` or `session_token` is missing from the landing URL |
-| `timeout` | The iframe didn't ack within the 5s window |
+| `timeout` | The iframe was ready but didn't ack the handoff within the 5s window |
 
 Surface these on your `/login` page however you like.
 

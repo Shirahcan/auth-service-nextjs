@@ -1,7 +1,7 @@
 import type { Session, AccountSwitcherConfig, SetSessionPayload } from './types';
 import { MESSAGE_TYPES, type PostMessageData } from './message-protocol';
 import { ACTIONS } from './actions';
-import { PROTOCOL_VERSION } from './message-utils';
+import { PROTOCOL_VERSION, generateRequestId } from './message-utils';
 
 interface PendingRequest {
   resolve: (value: any) => void;
@@ -167,7 +167,10 @@ export class PostMessageClient {
     const message: PostMessageData = {
       type,
       payload,
-      requestId,
+      // The auth-service iframe bridge rejects any message without a string
+      // requestId (see isValidMessage), so always carry one — generating a
+      // fresh id for fire-and-forget sends that don't supply their own.
+      requestId: requestId || generateRequestId(),
       timestamp: Date.now(),
       version: PROTOCOL_VERSION,
     };
@@ -283,6 +286,29 @@ export class PostMessageClient {
    */
   sendDialogResponse(type: string, requestId: string, payload: any) {
     this.sendMessage(type, payload, requestId);
+  }
+
+  /**
+   * Public: post a fully-enveloped, fire-and-forget message at the iframe.
+   *
+   * Unlike `request()`, this does not await a response. A requestId, timestamp
+   * and protocol version are attached automatically so the auth-service iframe's
+   * isValidMessage() accepts the message. Used by the cross-product handoff
+   * (sharing/multiAccountAutoAdd) via the provider context's `sendMessage`.
+   */
+  send(type: string, payload?: any): void {
+    this.sendMessage(type, payload);
+  }
+
+  /**
+   * Public: whether the client can actually deliver a message to the iframe —
+   * i.e. an iframe is registered AND the handshake has completed. The iframe's
+   * bridge drops any non-HANDSHAKE message received before its own handshake,
+   * so callers that fire one-shot messages (e.g. the handoff auto-add) should
+   * wait for this before sending.
+   */
+  isReady(): boolean {
+    return !!this.iframe?.contentWindow && this.isConnected;
   }
 
   /**
