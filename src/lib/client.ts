@@ -20,6 +20,7 @@ export class PostMessageClient {
   private pendingRequests = new Map<string, PendingRequest>();
   private debug: boolean;
   private serviceApiKey: string | undefined;
+  private connectedWaiters: Array<() => void> = [];
 
   constructor(config: AccountSwitcherConfig) {
     // Use config for potential future enhancements
@@ -53,6 +54,16 @@ export class PostMessageClient {
    * Handle incoming PostMessage events
    */
   private handleMessage(event: MessageEvent) {
+    /*
+     * ⚠ ONLY OUR OWN IFRAME IS ANSWERED (2026-11-23). Every client listens on the whole window, so a READY
+     * from ANOTHER auth-service frame (a host's own hidden switcher, a second provider) reached a client
+     * with no iframe registered yet: it tried to answer with a HANDSHAKE to nobody and every page logged
+     * "Cannot send message: iframe not ready". With no iframe registered there is nothing to answer.
+     */
+    if (!this.iframe?.contentWindow || event.source !== this.iframe.contentWindow) {
+      return;
+    }
+
     // Verify origin if we have one set
     if (this.iframeOrigin && event.origin !== this.iframeOrigin) {
       return;
@@ -92,6 +103,9 @@ export class PostMessageClient {
       if (this.debug) {
         console.log('[AccountSwitcher] Connection established', { isConnected: this.isConnected });
       }
+      const waiters = this.connectedWaiters;
+      this.connectedWaiters = [];
+      waiters.forEach((resolve) => resolve());
       return;
     }
 
@@ -312,6 +326,30 @@ export class PostMessageClient {
   }
 
   /**
+   * Public: resolves once the handshake completes, or after `timeoutMs` at the latest (a hidden-mode
+   * widget never acknowledges a handshake, and must not be kept waiting longer than it was before).
+   * Resolves at once when already connected. Never rejects.
+   */
+  whenConnected(timeoutMs = 1000): Promise<void> {
+    if (this.isReady()) {
+      return Promise.resolve();
+    }
+
+    return new Promise<void>((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve();
+        }
+      };
+      const timer = setTimeout(finish, timeoutMs);
+      this.connectedWaiters.push(finish);
+    });
+  }
+
+  /**
    * Clean up resources
    */
   destroy() {
@@ -327,6 +365,9 @@ export class PostMessageClient {
 
     this.pendingRequests.clear();
     this.eventHandlers.clear();
+    const waiters = this.connectedWaiters;
+    this.connectedWaiters = [];
+    waiters.forEach((resolve) => resolve());
     this.iframe = null;
     this.isConnected = false;
   }

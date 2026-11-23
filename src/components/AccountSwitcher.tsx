@@ -70,16 +70,13 @@ export function AccountSwitcher({
     const url = new URL(embedUrl);
     const origin = url.origin;
 
-    // Register iframe after it loads
-    const handleLoad = () => {
-      registerIframe(iframe, origin);
-    };
-
-    iframe.addEventListener('load', handleLoad);
-
-    return () => {
-      iframe.removeEventListener('load', handleLoad);
-    };
+    /*
+     * ⚠ REGISTER NOW, NOT ON `load` (2026-11-23). The widget posts READY while its script runs, which is
+     * BEFORE the iframe's `load` event, so a client registered on `load` received READY with no iframe,
+     * dropped the HANDSHAKE, and the widget's bridge (which ignores everything until a handshake) timed
+     * out. The iframe's window exists from the moment it is in the page.
+     */
+    registerIframe(iframe, origin);
   }, [embedUrl, registerIframe]);
 
   // Listen for resize messages from iframe

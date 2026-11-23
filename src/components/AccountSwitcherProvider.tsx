@@ -480,12 +480,15 @@ export function AccountSwitcherProvider({
 
     clientRef.current.setIframe(iframe, origin);
 
-    // Fetch initial session after iframe is registered
-    // Wait a bit for the iframe to be ready and handshake to complete
-    setTimeout(async () => {
+    // Fetch the initial session once the handshake completes (at most 1s, as before: a hidden-mode
+    // widget never acknowledges one), instead of always waiting a fixed second.
+    const client = clientRef.current;
+    void (async () => {
       try {
+        await client.whenConnected(1000);
+        if (clientRef.current !== client) return; // replaced or destroyed meanwhile
         setIsLoading(true);
-        const sessionData = await clientRef.current!.getSession();
+        const sessionData = await client.getSession();
         setSession(sessionData);
       } catch (err) {
         if (debugRef.current) {
@@ -494,7 +497,7 @@ export function AccountSwitcherProvider({
       } finally {
         setIsLoading(false);
       }
-    }, 1000); // Give the iframe time to complete handshake
+    })();
   }, []); // No dependencies - uses only refs and setState
 
   const sendMessage = useCallback((type: string, payload?: unknown) => {
