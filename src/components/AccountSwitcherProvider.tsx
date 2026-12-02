@@ -77,6 +77,8 @@ export function AccountSwitcherProvider({
 
   // Use refs for callbacks to avoid recreating PostMessageClient on every prop change
   const debugRef = useRef(debug);
+  // Each registerIframe() call; an initial-session fetch from an older one is superseded, never an error.
+  const registrationRef = useRef(0);
   const onSessionChangeRef = useRef(onSessionChange);
   const onAccountChangeRef = useRef(onAccountChange);
   const onErrorRef = useRef(onError);
@@ -479,6 +481,7 @@ export function AccountSwitcherProvider({
     }
 
     clientRef.current.setIframe(iframe, origin);
+    const registration = ++registrationRef.current;
 
     // Fetch the initial session once the handshake completes (at most 1s, as before: a hidden-mode
     // widget never acknowledges one), instead of always waiting a fixed second.
@@ -486,11 +489,15 @@ export function AccountSwitcherProvider({
     void (async () => {
       try {
         await client.whenConnected(1000);
-        if (clientRef.current !== client) return; // replaced or destroyed meanwhile
+        if (clientRef.current !== client || registrationRef.current !== registration) return; // replaced meanwhile
         setIsLoading(true);
         const sessionData = await client.getSession();
         setSession(sessionData);
       } catch (err) {
+        // The iframe was registered again while this request waited (the page switched account, or an admin started
+        // acting as someone): its answer went to a frame that is gone, so the timeout says nothing. Before 1.6.2 it
+        // logged "Failed to fetch initial session: Request timeout: ACTION_REQUEST" and failed console-error checks.
+        if (registrationRef.current !== registration) return;
         if (debugRef.current) {
           console.error('[AccountSwitcherProvider] Failed to fetch initial session:', err);
         }
