@@ -7,6 +7,8 @@ interface PendingRequest {
   resolve: (value: any) => void;
   reject: (error: Error) => void;
   timeout: ReturnType<typeof setTimeout>;
+  /** Sent before the handshake completed: the iframe's bridge dropped it, so it is sent again once connected. */
+  resend?: { type: string; payload?: any };
 }
 
 /**
@@ -106,6 +108,14 @@ export class PostMessageClient {
       const waiters = this.connectedWaiters;
       this.connectedWaiters = [];
       waiters.forEach((resolve) => resolve());
+      // Requests sent before this handshake were dropped by the bridge: send them again, same ids.
+      this.pendingRequests.forEach((pending, requestId) => {
+        if (pending.resend) {
+          const { type, payload } = pending.resend;
+          delete pending.resend;
+          this.sendMessage(type, payload, requestId);
+        }
+      });
       return;
     }
 
@@ -212,6 +222,10 @@ export class PostMessageClient {
         resolve,
         reject,
         timeout: timeoutHandle,
+        // The bridge ignores everything before its handshake. A request made sooner (the provider's first
+        // getSession after a 1s wait, on a slow frame) is replayed on HANDSHAKE_ACK instead of timing out 30s
+        // later ("Failed to fetch initial session: Request timeout: ACTION_REQUEST", Portify test box 2026-12-09).
+        ...(this.isConnected ? {} : { resend: { type, payload } }),
       });
 
       this.sendMessage(type, payload, requestId);

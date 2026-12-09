@@ -73,4 +73,27 @@ describe('PostMessageClient answers only its own iframe (2026-11-23)', () => {
     expect(gaveUp).toBe(true);
     quiet.destroy();
   });
+
+  it('a request sent before the handshake is sent again when it completes, and answered (1.6.5)', async () => {
+    client = new PostMessageClient({ authServiceUrl: ORIGIN } as any);
+    const { iframe, posted } = frame();
+    client.setIframe(iframe, ORIGIN);
+
+    // The provider gives up waiting after 1s on a slow frame and asks anyway; the bridge drops it.
+    const session = client.getSession();
+    expect(posted.map((m) => m.type)).toEqual([MESSAGE_TYPES.ACTION_REQUEST]);
+    const requestId = posted[0].requestId;
+
+    deliver(iframe.contentWindow, { type: MESSAGE_TYPES.HANDSHAKE_ACK });
+    expect(posted.map((m) => m.type)).toEqual([MESSAGE_TYPES.ACTION_REQUEST, MESSAGE_TYPES.ACTION_REQUEST]);
+    expect(posted[1].requestId).toBe(requestId);
+
+    deliver(iframe.contentWindow, { type: MESSAGE_TYPES.ACCOUNTS_DATA, requestId, payload: { accounts: [] } });
+    await expect(session).resolves.toEqual({ accounts: [] });
+
+    // Once connected, nothing is sent twice.
+    void client.getSession().catch(() => {});
+    deliver(iframe.contentWindow, { type: MESSAGE_TYPES.HANDSHAKE_ACK });
+    expect(posted.filter((m) => m.type === MESSAGE_TYPES.ACTION_REQUEST)).toHaveLength(3);
+  });
 });
