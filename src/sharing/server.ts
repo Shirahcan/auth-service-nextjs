@@ -6,7 +6,7 @@
 // (the trap that ./sharing falls into when imported from a server file).
 //
 // Client consumers of HandoffLanding / PrepEmbed should keep importing
-// from "@benbraide/auth-service-nextjs/sharing" — that bundle still
+// from "@shirahcan/auth-service-nextjs/sharing" — that bundle still
 // contains the client React components.
 export { consumeHandoffToken } from './consumeHandoffToken';
 export { createHandoffRouteHandler } from './createHandoffRouteHandler';

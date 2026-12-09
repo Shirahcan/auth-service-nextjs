@@ -26,7 +26,7 @@ export interface HandoffLandingProps {
  *
  * ```tsx
  * 'use client';
- * import { HandoffLanding } from '@benbraide/auth-service-nextjs/sharing';
+ * import { HandoffLanding } from '@shirahcan/auth-service-nextjs/sharing';
  * export default function Page() { return <HandoffLanding />; }
  * ```
  *

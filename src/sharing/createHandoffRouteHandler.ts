@@ -20,7 +20,7 @@ export interface CreateHandoffRouteHandlerOptions {
  *
  * ```ts
  * // src/app/auth/handoff/route.ts
- * import { createHandoffRouteHandler } from '@benbraide/auth-service-nextjs/sharing';
+ * import { createHandoffRouteHandler } from '@shirahcan/auth-service-nextjs/sharing';
  *
  * export const GET = createHandoffRouteHandler({
  *   backendUrl: process.env.NEXT_PUBLIC_BACKEND_URL!,

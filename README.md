@@ -1,4 +1,4 @@
-# @benbraide/auth-service-nextjs
+# @shirahcan/auth-service-nextjs
 
 Next.js/React component library for integrating iframe-based account switcher with authentication service.
 
@@ -10,12 +10,15 @@ Next.js/React component library for integrating iframe-based account switcher wi
 ✅ **Auto-Resize** - Iframe automatically adjusts height based on content
 ✅ **Tree-Shakeable** - Modern ESM and CJS builds with optimized bundle size
 ✅ **Zero Dependencies** - Only peer dependencies on React 18+
-✅ **Cross-Product Handoff** - `@benbraide/auth-service-nextjs/sharing` ships the destination-side `/auth/handoff` route handler, landing page, multi-account auto-add primitive, and arrival toast. See [docs/sharing.md](docs/sharing.md).
+✅ **Cross-Product Handoff** - `@shirahcan/auth-service-nextjs/sharing` ships the destination-side `/auth/handoff` route handler, landing page, multi-account auto-add primitive, and arrival toast. See [docs/sharing.md](docs/sharing.md).
 
 ## Installation
 
+Installed from a git tag on `main`, like the other Shirahcan kits (it builds itself on install). Until 1.6.2 it was
+published to npm as `@benbraide/auth-service-nextjs`; that name is no longer released.
+
 ```bash
-npm install @benbraide/auth-service-nextjs
+npm install "@shirahcan/auth-service-nextjs@github:Shirahcan/auth-service-nextjs#v1.6.3"
 ```
 
 ## Quick Start
@@ -24,7 +27,7 @@ npm install @benbraide/auth-service-nextjs
 
 ```typescript
 // app/layout.tsx
-import { AccountSwitcherProvider } from '@benbraide/auth-service-nextjs';
+import { AccountSwitcherProvider } from '@shirahcan/auth-service-nextjs';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -51,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 // components/Header.tsx
 'use client';
 
-import { AccountSwitcher, useSession } from '@benbraide/auth-service-nextjs';
+import { AccountSwitcher, useSession } from '@shirahcan/auth-service-nextjs';
 
 export function Header() {
   const { currentUser, isAuthenticated } = useSession();
@@ -174,7 +177,7 @@ interface AccountAvatarProps {
 // In your NAV component
 'use client';
 
-import { AccountAvatar } from '@benbraide/auth-service-nextjs';
+import { AccountAvatar } from '@shirahcan/auth-service-nextjs';
 
 export function Navbar() {
   return (

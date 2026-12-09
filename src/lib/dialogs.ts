@@ -386,6 +386,13 @@ export class DialogManager {
    */
   injectDialogStyles(): void {
     if (this.dialogStylesInjected) return;
+    // One sheet per DOCUMENT, not per manager: the provider makes a manager each time its effect runs (twice under
+    // React's StrictMode, again whenever its inputs change), and every one added its own <style id="asc-dialog-styles">,
+    // so the page carried the same id twice (an accessibility fault; found by a Portify flow run, 2026-12-09).
+    if (document.getElementById('asc-dialog-styles')) {
+      this.dialogStylesInjected = true;
+      return;
+    }
 
     const style = document.createElement('style');
     style.id = 'asc-dialog-styles';

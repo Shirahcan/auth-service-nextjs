@@ -1,6 +1,6 @@
 # Sharing — Next destination integration
 
-The `@benbraide/auth-service-nextjs/sharing` subpath ships the destination-side pieces of the cross-product handoff flow. It pairs with the PHP helper's `Sharing/` namespace on the backend (see auth-service-helper docs).
+The `@shirahcan/auth-service-nextjs/sharing` subpath ships the destination-side pieces of the cross-product handoff flow. It pairs with the PHP helper's `Sharing/` namespace on the backend (see auth-service-helper docs).
 
 ## Pieces
 
@@ -17,7 +17,7 @@ The `@benbraide/auth-service-nextjs/sharing` subpath ships the destination-side 
 
 ```ts
 // src/app/auth/handoff/route.ts
-import { createHandoffRouteHandler } from '@benbraide/auth-service-nextjs/sharing';
+import { createHandoffRouteHandler } from '@shirahcan/auth-service-nextjs/sharing';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,7 +47,7 @@ The handler:
 ```tsx
 // src/app/auth/handoff/landing/page.tsx
 'use client';
-import { HandoffLanding } from '@benbraide/auth-service-nextjs/sharing';
+import { HandoffLanding } from '@shirahcan/auth-service-nextjs/sharing';
 
 export default function Page() {
   return <HandoffLanding />;
@@ -62,7 +62,7 @@ The landing component drives `multiAccountAutoAdd` (sends `ADD_ACCOUNT_WITH_TOKE
 
 ```tsx
 // src/app/layout.tsx (or any always-mounted layout)
-import { HandoffArrivalToast } from '@benbraide/auth-service-nextjs/components';
+import { HandoffArrivalToast } from '@shirahcan/auth-service-nextjs/components';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -160,7 +160,7 @@ npx vitest run tests/unit/lib/                 # message-protocol slugs
 For two-phase cross-product flows (sign-now, promote-after-payment), pair with the PHP helper's `Sharing::prepare`:
 
 ```tsx
-import { PrepEmbed } from '@benbraide/auth-service-nextjs/sharing';
+import { PrepEmbed } from '@shirahcan/auth-service-nextjs/sharing';
 
 // `prep` comes from your PHP backend's Sharing::prepare(...)
 <PrepEmbed

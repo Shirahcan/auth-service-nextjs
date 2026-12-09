@@ -1,6 +1,6 @@
 {
-  "name": "@benbraide/auth-service-nextjs",
-  "version": "1.6.2",
+  "name": "@shirahcan/auth-service-nextjs",
+  "version": "1.6.3",
   "description": "Next.js/React component for integrating iframe-based account switcher with authentication service",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -39,6 +39,7 @@
   ],
   "scripts": {
     "build": "tsup",
+    "prepare": "npm run build",
     "dev": "tsup --watch",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
@@ -59,7 +60,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/benbraide/auth-service-nextjs.git"
+    "url": "https://github.com/Shirahcan/auth-service-nextjs.git"
   },
   "peerDependencies": {
     "next": "^13.0.0 || ^14.0.0 || ^15.0.0 || ^16.0.0",
