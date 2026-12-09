@@ -119,6 +119,8 @@ export interface AccountSwitcherContextValue {
   logoutAll: () => Promise<void>;
   refresh: () => Promise<void>;
   registerIframe: (iframe: HTMLIFrameElement, origin: string) => void;
+  /** The frame left the page (1.6.7): forgotten if it is the registered one. Optional, so host fallbacks need not add it. */
+  unregisterIframe?: (iframe: HTMLIFrameElement) => void;
   /**
    * The live PostMessage client, or `null` until the provider's mount effect
    * has initialized it. Consumers that talk to the iframe directly — e.g. the

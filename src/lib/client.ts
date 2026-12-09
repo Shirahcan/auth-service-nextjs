@@ -55,6 +55,25 @@ export class PostMessageClient {
   }
 
   /**
+   * The registered iframe left the page (its <AccountSwitcher/> unmounted, e.g. a client-side redirect after an admin
+   * started acting as someone). Forget it, so nothing is posted to a frame that is gone, and fail what was still
+   * waiting on it at once instead of 30s later (1.6.7; Portify test box 2026-12-09: "Cannot send message: iframe not
+   * ready", then "Failed to fetch initial session: Request timeout").
+   */
+  clearIframe(iframe: HTMLIFrameElement) {
+    if (this.iframe !== iframe) {
+      return;
+    }
+    this.iframe = null;
+    this.isConnected = false;
+    this.pendingRequests.forEach((pending) => {
+      clearTimeout(pending.timeout);
+      pending.reject(new Error('The account switcher frame was removed'));
+    });
+    this.pendingRequests.clear();
+  }
+
+  /**
    * Handle incoming PostMessage events
    */
   private handleMessage(event: MessageEvent) {

@@ -18,7 +18,7 @@ Installed from a git tag on `main`, like the other Shirahcan kits (it builds its
 published to npm as `@benbraide/auth-service-nextjs`; that name is no longer released.
 
 ```bash
-npm install "@shirahcan/auth-service-nextjs@github:Shirahcan/auth-service-nextjs#v1.6.6"
+npm install "@shirahcan/auth-service-nextjs@github:Shirahcan/auth-service-nextjs#v1.6.7"
 ```
 
 ## Quick Start

@@ -27,7 +27,7 @@ export function AccountSwitcher({
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [embedUrl, setEmbedUrl] = useState<string | null>(null);
-  const { registerIframe } = useAccountSwitcherContext();
+  const { registerIframe, unregisterIframe } = useAccountSwitcherContext();
 
   // Fetch widget token from backend (backend should implement this endpoint)
   useEffect(() => {
@@ -77,7 +77,11 @@ export function AccountSwitcher({
      * out. The iframe's window exists from the moment it is in the page.
      */
     registerIframe(iframe, origin);
-  }, [embedUrl, registerIframe]);
+
+    // Leaving the page (1.6.7): the provider must not keep a frame that is gone (a client-side redirect unmounted this
+    // switcher and its session fetch timed out 30s later).
+    return () => unregisterIframe?.(iframe);
+  }, [embedUrl, registerIframe, unregisterIframe]);
 
   // Listen for resize messages from iframe
   useEffect(() => {

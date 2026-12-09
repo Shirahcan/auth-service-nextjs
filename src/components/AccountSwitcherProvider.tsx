@@ -507,6 +507,14 @@ export function AccountSwitcherProvider({
     })();
   }, []); // No dependencies - uses only refs and setState
 
+  // The frame's <AccountSwitcher/> unmounted (1.6.7): a new registration number, so the initial-session fetch made for
+  // it is superseded (the catch above stays silent), and the client stops posting to a frame that is gone.
+  const unregisterIframe = useCallback((iframe: HTMLIFrameElement) => {
+    if (!clientRef.current) return;
+    registrationRef.current++;
+    clientRef.current.clearIframe(iframe);
+  }, []);
+
   const sendMessage = useCallback((type: string, payload?: unknown) => {
     if (!clientRef.current) {
       console.warn('[AccountSwitcherProvider] Client not initialized, cannot send message:', type);
@@ -527,6 +535,7 @@ export function AccountSwitcherProvider({
     logoutAll,
     refresh,
     registerIframe,
+    unregisterIframe,
     client: activeClient,
     sendMessage,
   };

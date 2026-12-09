@@ -119,4 +119,18 @@ describe('PostMessageClient answers only its own iframe (2026-11-23)', () => {
     deliver(iframe.contentWindow, { type: MESSAGE_TYPES.ACCOUNTS_DATA, requestId, payload: { accounts: [1] } });
     await expect(session).resolves.toEqual({ accounts: [1] });
   });
+
+  it('a registered frame that leaves the page is forgotten and its waiting request fails at once (1.6.7)', async () => {
+    client = new PostMessageClient({ authServiceUrl: ORIGIN } as any);
+    const { iframe } = frame();
+    const other = frame().iframe;
+    client.setIframe(iframe, ORIGIN);
+    const session = client.getSession();
+
+    client.clearIframe(other); // not the registered one: nothing happens
+    client.clearIframe(iframe);
+
+    await expect(session).rejects.toThrow('The account switcher frame was removed');
+    expect(client.isReady()).toBe(false);
+  });
 });
