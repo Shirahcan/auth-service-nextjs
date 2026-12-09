@@ -96,4 +96,27 @@ describe('PostMessageClient answers only its own iframe (2026-11-23)', () => {
     deliver(iframe.contentWindow, { type: MESSAGE_TYPES.HANDSHAKE_ACK });
     expect(posted.filter((m) => m.type === MESSAGE_TYPES.ACTION_REQUEST)).toHaveLength(3);
   });
+
+  it('a frame that reloads mid-request (a new READY) gets a new handshake, then the request again (1.6.6)', async () => {
+    client = new PostMessageClient({ authServiceUrl: ORIGIN } as any);
+    const { iframe, posted } = frame();
+    client.setIframe(iframe, ORIGIN);
+    deliver(iframe.contentWindow, { type: MESSAGE_TYPES.HANDSHAKE_ACK });
+    expect(client.isReady()).toBe(true);
+
+    const session = client.getSession();
+    const requestId = posted[0].requestId;
+
+    // The tab switched person: the frame reloads and says READY; its new page never saw the request.
+    deliver(iframe.contentWindow, { type: MESSAGE_TYPES.READY });
+    expect(client.isReady()).toBe(false);
+    expect(posted.map((m) => m.type)).toEqual([MESSAGE_TYPES.ACTION_REQUEST, MESSAGE_TYPES.HANDSHAKE]);
+
+    deliver(iframe.contentWindow, { type: MESSAGE_TYPES.HANDSHAKE_ACK });
+    expect(posted.map((m) => m.type)).toEqual([MESSAGE_TYPES.ACTION_REQUEST, MESSAGE_TYPES.HANDSHAKE, MESSAGE_TYPES.ACTION_REQUEST]);
+    expect(posted[2].requestId).toBe(requestId);
+
+    deliver(iframe.contentWindow, { type: MESSAGE_TYPES.ACCOUNTS_DATA, requestId, payload: { accounts: [1] } });
+    await expect(session).resolves.toEqual({ accounts: [1] });
+  });
 });

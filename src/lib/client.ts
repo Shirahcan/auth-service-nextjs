@@ -7,8 +7,10 @@ interface PendingRequest {
   resolve: (value: any) => void;
   reject: (error: Error) => void;
   timeout: ReturnType<typeof setTimeout>;
-  /** Sent before the handshake completed: the iframe's bridge dropped it, so it is sent again once connected. */
-  resend?: { type: string; payload?: any };
+  /** What was sent, so it can be sent again. */
+  sent: { type: string; payload?: any };
+  /** Sent while not connected (before a handshake, or across a frame reload): sent again on the next HANDSHAKE_ACK. */
+  resend: boolean;
 }
 
 /**
@@ -111,9 +113,8 @@ export class PostMessageClient {
       // Requests sent before this handshake were dropped by the bridge: send them again, same ids.
       this.pendingRequests.forEach((pending, requestId) => {
         if (pending.resend) {
-          const { type, payload } = pending.resend;
-          delete pending.resend;
-          this.sendMessage(type, payload, requestId);
+          pending.resend = false;
+          this.sendMessage(pending.sent.type, pending.sent.payload, requestId);
         }
       });
       return;
@@ -131,6 +132,13 @@ export class PostMessageClient {
     if (this.debug) {
       console.log('[AccountSwitcher] Iframe ready, sending handshake');
     }
+    // A READY means the frame (re)loaded: its bridge has no handshake yet, so we are not connected until it acks, and
+    // anything still waiting for an answer was sent to the page that went away. Both are sent again on the ack (the
+    // tab switching person mid-request left the session fetch to time out: Portify test box 2026-12-09).
+    this.isConnected = false;
+    this.pendingRequests.forEach((pending) => {
+      pending.resend = true;
+    });
 
     // Send handshake with service API key and requestId for proper protocol format
     const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -225,7 +233,8 @@ export class PostMessageClient {
         // The bridge ignores everything before its handshake. A request made sooner (the provider's first
         // getSession after a 1s wait, on a slow frame) is replayed on HANDSHAKE_ACK instead of timing out 30s
         // later ("Failed to fetch initial session: Request timeout: ACTION_REQUEST", Portify test box 2026-12-09).
-        ...(this.isConnected ? {} : { resend: { type, payload } }),
+        sent: { type, payload },
+        resend: !this.isConnected,
       });
 
       this.sendMessage(type, payload, requestId);
