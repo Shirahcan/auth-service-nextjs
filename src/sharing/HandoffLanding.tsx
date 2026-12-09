@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+// `.js` for Node's ESM loader (see useHandoffArrival).
+import { useRouter, useSearchParams } from 'next/navigation.js';
 import { useAccountSwitcher } from '../hooks/useAccountSwitcher';
 import { multiAccountAutoAdd, MultiAccountAutoAddError } from './multiAccountAutoAdd';
 

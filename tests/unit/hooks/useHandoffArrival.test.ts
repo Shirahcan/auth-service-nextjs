@@ -7,7 +7,7 @@ const replaceMock = vi.fn();
 let searchParamsValue = new URLSearchParams();
 let pathnameValue = '/dashboard';
 
-vi.mock('next/navigation', () => ({
+vi.mock('next/navigation.js', () => ({
   useRouter: () => ({ replace: replaceMock }),
   useSearchParams: () => searchParamsValue,
   usePathname: () => pathnameValue,

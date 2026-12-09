@@ -3,12 +3,13 @@ import path from 'node:path';
 
 export default defineConfig({
   resolve: {
-    alias: {
+    alias: [
       // next/navigation isn't installed in this package; tests vi.mock() it,
       // but the import-analysis pass still needs a resolvable id. Point at a
-      // tiny stub module so transforms succeed before the mock kicks in.
-      'next/navigation': path.resolve(__dirname, 'tests/stubs/next-navigation.ts'),
-    },
+      // tiny stub module so transforms succeed before the mock kicks in. The
+      // source imports 'next/navigation.js' (1.6.4, for consumers' Node ESM).
+      { find: /^next\/navigation(\.js)?$/, replacement: path.resolve(__dirname, 'tests/stubs/next-navigation.ts') },
+    ],
   },
   test: {
     environment: 'node',

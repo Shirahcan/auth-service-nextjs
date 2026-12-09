@@ -1,6 +1,6 @@
 {
   "name": "@shirahcan/auth-service-nextjs",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "description": "Next.js/React component for integrating iframe-based account switcher with authentication service",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",

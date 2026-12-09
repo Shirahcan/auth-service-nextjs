@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+// `.js`: next has no exports map, so Node's ESM loader (a consumer's Vitest) cannot resolve 'next/navigation'; Next's
+// own bundler resolves the file the same either way.
+import { usePathname, useRouter, useSearchParams } from 'next/navigation.js';
 
 const PARAM = '_toast';
 
